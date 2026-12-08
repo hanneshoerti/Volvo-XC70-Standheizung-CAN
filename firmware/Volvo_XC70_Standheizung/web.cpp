@@ -49,11 +49,16 @@ static void handleStatus(AsyncWebServerRequest *r) {
   bool guess = heaterRunningGuess(&why);
   bool fresh = hi.st470Ms && now - hi.st470Ms < 10000;
   const char *heat, *cls;
-  if (!fresh) { heat = guess ? "laeuft (vermutet)" : "unbekannt"; cls = guess ? "on" : "unk"; }
-  else if (hi.st470 == 0x08) { heat = "aus"; cls = "off"; }
-  else if (hi.st470 == 0x09) { heat = "startet"; cls = "on"; }
-  else if (is470Running(hi.st470)) { heat = "laeuft"; cls = "on"; }
-  else { heat = "?"; cls = "unk"; }
+  if (fresh) {
+    if (is470Off(hi.st470)) { heat = "aus"; cls = "off"; }
+    else if (heat470(hi.st470) == 0x09) { heat = "startet"; cls = "on"; }
+    else if (is470Running(hi.st470)) { heat = "laeuft"; cls = "on"; }
+    else { heat = "?"; cls = "unk"; }
+  } else if (guess) { heat = "laeuft (vermutet)"; cls = "on"; }
+  else if (!hi.busAwake && hi.st470Ms) {
+    // Bus schlaeft: eine laufende Heizung wuerde ihn wach halten -> aus
+    heat = "aus (Bus schlaeft)"; cls = "off";
+  } else { heat = "unbekannt"; cls = "unk"; }
 
   long limLeft = -1;
   if (hi.ownRun && settings.maxRunMin) {

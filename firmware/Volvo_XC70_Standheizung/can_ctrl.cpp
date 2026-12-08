@@ -45,7 +45,11 @@ static const char *srcName(uint8_t s) {
   return s == SRC_LAMP ? "Schluessel" : s == SRC_WEB ? "Web" : s == SRC_LIMIT ? "Laufzeitgrenze" : "Unterspannung";
 }
 
-bool is470Running(uint8_t v) { return v == 0x09 || v == 0x0A || v == 0x0D; }
+// 470 Byte 7 ist ein Bitfeld: obere Bits (z. B. 0x40) haben andere Bedeutungen, die Heizung steckt im unteren Nibble.
+// 08 = aus, 09 = startet, 0A/0D = laeuft (beobachtet; 48 = 08 + Bit 6)
+uint8_t heat470(uint8_t v) { return v & 0x0F; }
+bool is470Off(uint8_t v) { return heat470(v) == 0x08; }
+bool is470Running(uint8_t v) { uint8_t h = heat470(v); return h == 0x09 || h == 0x0A || h == 0x0D; }
 
 static inline bool after(uint32_t t) { return (int32_t)(millis() - t) >= 0; }
 
@@ -176,10 +180,11 @@ static void onFrame(const twai_message_t &m) {
   switch (m.identifier) {
     case ID_HEATER_STAT: {
       uint8_t v = m.data[6];
-      if (v != hi.st470) evlog("Heizung meldet 470 = %02X (%s)", v, v == 0x08 ? "aus" : v == 0x09 ? "startet" : is470Running(v) ? "laeuft" : "?");
+      if (hi.st470 == 0xFF || heat470(v) != heat470(hi.st470))
+        evlog("Heizung meldet 470 = %02X (%s)", v, is470Off(v) ? "aus" : heat470(v) == 0x09 ? "startet" : is470Running(v) ? "laeuft" : "?");
       hi.st470 = v; hi.st470Ms = now;
       // eigener Lauf beendet (Heizung selbst abgeschaltet, Timer im Auto, ...)
-      if (v == 0x08 && hi.ownRun && now - hi.lastCmdMs > HEATER_OWN_CMD_MS) hi.ownRun = false;
+      if (is470Off(v) && hi.ownRun && now - hi.lastCmdMs > HEATER_OWN_CMD_MS) hi.ownRun = false;
       break;
     }
     case ID_BLINK:
@@ -233,7 +238,7 @@ static void heaterTick() {
     }
   }
   if (watchUntil) {
-    bool ok = watchStart ? is470Running(hi.st470) : hi.st470 == 0x08;
+    bool ok = watchStart ? is470Running(hi.st470) : is470Off(hi.st470);
     if (ok) {
       snprintf(hi.result, sizeof(hi.result), "%s bestaetigt (470=%02X)", watchStart ? "Start" : "Stopp", hi.st470);
       evlog("%s", hi.result);

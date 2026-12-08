@@ -26,5 +26,7 @@ bool canBusy();                         // laeuft gerade eine Sende-Sequenz?
 bool canBlinking();
 bool heaterRunningGuess(const char **why = nullptr);  // Toggle-Logik: laeuft die Heizung?
 bool is470Running(uint8_t v);
+bool is470Off(uint8_t v);
+uint8_t heat470(uint8_t v);   // Heizungsteil (unteres Nibble) von 470 Byte 7
 void canSuspend();                      // vor dem Schlafen: Treiber aus, TX sicher rezessiv
 void canResume();                       // nach dem Aufwachen

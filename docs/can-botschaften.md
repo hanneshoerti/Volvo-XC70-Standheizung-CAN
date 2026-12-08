@@ -36,7 +36,7 @@ Im Normalbetrieb sendet das Fahrzeug `0B0` etwa 20-mal pro Sekunde. Byte 3 steht
 - Byte 8 wechselt im Original bei jedem Frame zwischen `00` und `20`. Für den Start war das nicht nötig.
 
 ## 470: Heizungsstatus (Rückmeldung)
-Byte 7: `08` = aus, `09` = startet, `0A` bzw. `0D` = läuft.
+Byte 7: `08` = aus, `09` = startet, `0A` bzw. `0D` = läuft. Das Byte ist offenbar ein Bitfeld: Entscheidend ist das untere Nibble (`x8` aus, `x9` startet, `xA`/`xD` läuft). Auch `48` wurde beobachtet und bedeutet „aus“.
 Nach einem Start geht der Wert nach rund 0,3 s auf `09` und nach etwa 3 s auf `0A`. Nach einem Stopp kann er wegen des Nachlaufs der Heizung noch eine Weile „läuft“ melden.
 
 Ebenfalls passend zum Start/Stopp ändern sich `440` Byte 3 (`10` → `1C` → `14`) und `32A` Byte 3 (`38` → `39` → `3A`). Sie werden von der Firmware nicht gebraucht.
