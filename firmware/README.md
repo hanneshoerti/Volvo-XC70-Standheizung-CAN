@@ -1,8 +1,8 @@
-# Firmware: Volvo XC70 Standheizung (v1.0.4)
+# Firmware: Volvo XC70 Standheizung (v1.0.5)
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.0.4: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.0.5: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -69,7 +69,7 @@ unter „Kalibrieren“ eintragen.
   (Glühstift) werden ignoriert.
 
 ## Laufzeitbegrenzung
-Eigene Starts (Schlüssel/Web) werden nach **40 min** (einstellbar, 0 = aus) gestoppt. Starts über den Timer im Auto
+Eigene Starts (Schlüssel/Web), die die Heizung über 470 bestätigt hat, werden nach **40 min** (einstellbar, 0 = aus) gestoppt. Starts über den Timer im Auto
 bleiben unberührt. Meldet 470 vorher „aus“, endet die Überwachung.
 
 ## Hardware-Hinweise

@@ -244,7 +244,11 @@ static void heaterTick() {
       evlog("%s", hi.result);
       watchUntil = 0;
     } else if (after(watchUntil)) {
-      if (watchStart) snprintf(hi.result, sizeof(hi.result), "Start NICHT bestaetigt (470=%02X)", hi.st470);
+      if (watchStart) {
+        snprintf(hi.result, sizeof(hi.result), "Start NICHT bestaetigt (470=%02X)", hi.st470);
+        hi.ownRun = false;   // Heizung laeuft nicht -> Laufzeitgrenze nicht scharf schalten
+        hi.lastCmd = 0;      // naechster Doppeldruck richtet sich nach 470 (also wieder Start)
+      }
       else snprintf(hi.result, sizeof(hi.result), "Stopp gesendet, 470 noch %02X", hi.st470);
       evlog("%s", hi.result);
       watchUntil = 0;

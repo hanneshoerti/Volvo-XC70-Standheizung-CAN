@@ -16,7 +16,7 @@ Ein einzelner Druck auf die Lampentaste bleibt ganz normal das Umfeldlicht.
 
 Weitere Funktionen der Firmware: Laufzeitbegrenzung (Standard 40 min), Schlafmodus bei ruhendem Bus, optionaler Unterspannungsschutz, kleine Weboberfläche mit Status, Start/Stopp und Firmware-Update über WLAN.
 
-> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.0.4 mit Schlafmodus ist **noch nicht im Fahrzeug getestet**.
+> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.0.5 mit Schlafmodus ist **noch nicht im Fahrzeug getestet**.
 
 ## Kompatibilität
 | | |
