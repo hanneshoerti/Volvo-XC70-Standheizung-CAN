@@ -1,8 +1,8 @@
-# Firmware: Volvo XC70 Standheizung (v1.0.3)
+# Firmware: Volvo XC70 Standheizung (v1.0.4)
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.0.3: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.0.4: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |

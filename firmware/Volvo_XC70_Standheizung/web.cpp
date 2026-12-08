@@ -19,6 +19,18 @@ static bool running = false, routesSet = false;
 static volatile bool touched = false, maintReq = false;
 static volatile bool otaActive = false, rebootPending = false;
 static volatile uint32_t rebootAt = 0;
+static volatile bool otaOk = false;
+static volatile uint32_t otaLastMs = 0;
+static String otaErr;
+
+static void otaFail(const char *step) {
+  char b[96];
+  snprintf(b, sizeof(b), "%s: %s (Code %u)", step, Update.errorString(), (unsigned)Update.getError());
+  otaErr = b;
+  otaOk = false;
+  if (Update.isRunning()) Update.abort();
+  evlog("OTA-Fehler bei %s", b);
+}
 
 static void sendText(AsyncWebServerRequest *r, int code, const char *type, const String &body) {
   touched = true;   // jede Anfrage haelt das WLAN an
@@ -204,22 +216,33 @@ static void setupRoutes() {
   });
   server.on("/update", HTTP_POST,
     [](AsyncWebServerRequest *r) {
-      bool ok = !Update.hasError();
-      sendText(r, ok ? 200 : 500, "text/plain", ok ? "OK, starte neu" : Update.errorString());
+      bool ok = otaOk && !Update.hasError();
+      if (!ok && Update.isRunning()) Update.abort();
       otaActive = false;
+      String msg = "OK, starte neu";
+      if (!ok) { msg = "Fehler: "; msg += otaErr; }
+      sendText(r, ok ? 200 : 500, "text/plain", msg);
       if (ok) { rebootAt = millis() + 1500; rebootPending = true; }
     },
     [](AsyncWebServerRequest *r, const String &fn, size_t index, uint8_t *data, size_t len, bool final) {
       touched = true;
+      otaLastMs = millis();
       if (index == 0) {
-        otaActive = true;
+        // Ein abgebrochener frueherer Upload laesst Update "laufend" zurueck, dann scheitert begin()
+        // ohne Fehlertext ("No Error"). Darum immer erst aufraeumen.
+        if (Update.isRunning()) { Update.abort(); evlog("OTA: alten, abgebrochenen Upload verworfen"); }
+        otaActive = true; otaOk = true; otaErr = "";
         evlog("Firmware-Upload %s", fn.c_str());
-        if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) evlog("OTA-Fehler: %s", Update.errorString());
+        r->onDisconnect([]() {
+          if (otaActive) { otaActive = false; if (Update.isRunning()) Update.abort(); evlog("OTA: Verbindung abgebrochen"); }
+        });
+        if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) otaFail("begin");
       }
-      if (len && Update.isRunning() && Update.write(data, len) != len) evlog("OTA-Schreibfehler: %s", Update.errorString());
+      if (!otaOk) return;
+      if (len && Update.write(data, len) != len) { otaFail("write"); return; }
       if (final) {
         if (Update.end(true)) evlog("Firmware-Upload fertig (%u Byte)", (unsigned)(index + len));
-        else evlog("OTA-Fehler: %s", Update.errorString());
+        else otaFail("end");
       }
     });
   server.on("/favicon.ico", HTTP_GET, [](AsyncWebServerRequest *r) { r->send(204); });
@@ -239,6 +262,12 @@ void webStop() {
 }
 
 void webLoop() {
+  // Upload haengt (keine Daten mehr seit 30 s): abbrechen, sonst blockiert er jeden weiteren Versuch
+  if (otaActive && millis() - otaLastMs > 30000) {
+    otaActive = false;
+    if (Update.isRunning()) Update.abort();
+    evlog("OTA: Upload haengt seit 30 s - abgebrochen");
+  }
   if (rebootPending && (int32_t)(millis() - rebootAt) >= 0 && !canBusy()) {   // nicht mitten im Blinken neu starten
     evlog("Neustart");
     Serial.flush();
