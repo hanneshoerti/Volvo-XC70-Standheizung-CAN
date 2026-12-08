@@ -5,21 +5,28 @@ static const size_t LOG_N = 40, LOG_LEN = 96;
 static char lines[LOG_N][LOG_LEN];
 static uint32_t stamps[LOG_N];
 static size_t head = 0;   // Anzahl geschriebener Eintraege
+static SemaphoreHandle_t mtx = nullptr;
+
+static void ensureMtx() { if (!mtx) mtx = xSemaphoreCreateRecursiveMutex(); }
+void evlogLock() { ensureMtx(); xSemaphoreTakeRecursive(mtx, portMAX_DELAY); }
+void evlogUnlock() { xSemaphoreGiveRecursive(mtx); }
 
 void evlog(const char *fmt, ...) {
-  char *buf = lines[head % LOG_N];
+  char buf[LOG_LEN];
   va_list ap; va_start(ap, fmt);
   vsnprintf(buf, LOG_LEN, fmt, ap);
   va_end(ap);
+  evlogLock();
+  memcpy(lines[head % LOG_N], buf, LOG_LEN);
   stamps[head % LOG_N] = millis();
   head++;
+  evlogUnlock();
   Serial.printf("[%7lu] %s\n", (unsigned long)(millis() / 1000), buf);
 }
 
-size_t evlogCount() { return head < LOG_N ? head : LOG_N; }
-
 bool evlogGet(size_t i, uint32_t &ms, const char *&msg) {
-  if (i >= evlogCount()) return false;
+  size_t n = head < LOG_N ? head : LOG_N;
+  if (i >= n) return false;
   size_t idx = (head - 1 - i) % LOG_N;
   ms = stamps[idx]; msg = lines[idx];
   return true;

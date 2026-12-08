@@ -1,8 +1,8 @@
-# Firmware: Volvo XC70 Standheizung (v1.0.1)
+# Firmware: Volvo XC70 Standheizung (v1.0.2)
 
-Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/).
+Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.0.1: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.0.2: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -16,10 +16,7 @@ Start oder Stopp: Innerhalb von 3 min nach dem eigenen letzten Befehl zählt die
 Die Blinker bekommen nach jedem Blinken 15× 88 + 5× 08. Startet der ESP mitten im Blinken neu, schickt er sofort die Aus-Sequenz.
 
 ## Weboberfläche
-WLAN **XC70-Heizung**, Standardpasswort `volvo2008`, Browser **http://192.168.4.1**
-
-> ⚠️ **Das Standardpasswort ist öffentlich bekannt. Bitte beim ersten Start unter Einstellungen ändern!** Wer im WLAN des Geräts ist, kann die Heizung schalten und neue Firmware aufspielen.
-
+WLAN **XC70-Heizung**, Standardpasswort `volvo2008` (**bitte ändern!**), Browser **http://192.168.4.1**
 - Heizungsstatus (470), Start/Stopp, letztes Ergebnis, Restzeit der Laufzeitgrenze, Batteriespannung, Ereignisliste
 - Einstellungen, Firmware-Update (.bin hochladen), Neustart, Knopf „WLAN 30 min an lassen“
 
@@ -78,16 +75,22 @@ bleiben unberührt. Meldet 470 vorher „aus“, endet die Überwachung.
 ## Hardware-Hinweise
 - **Elko** 470–1000 µF (16 V) + 100 nF direkt an 5 V/GND des D1 Mini. Beim Einschalten des WLANs gibt es Stromspitzen,
   sonst Brownout-Neustarts (stehen im Web unter „Letzter Neustart“).
-- Die Sendeleistung ist auf 11 dBm reduziert (kleinere Spitzen, reicht ums Auto herum).
 - Verkabelung wie beim Sniffer: CTX = GPIO5, CRX = GPIO4, CANH = OBD 3, CANL = OBD 11, R2 (120 Ω) ausgelötet.
 
 ## Arduino IDE
 Ausführliche Anleitung: [docs/arduino-ide.md](../docs/arduino-ide.md).
 - Board: **ESP32 Dev Module** (oder „WEMOS D1 MINI ESP32“), esp32-Core 3.x von Espressif
 - Partition Scheme: **Minimal SPIFFS (1.9MB APP with OTA)**
-- **Keine zusätzlichen Bibliotheken nötig** (eingebauter WebServer, kein ArduinoJson/AsyncTCP mehr)
+- Bibliotheken : **ESP Async WebServer** und **Async TCP**, beide von **ESP32Async**.
+  ArduinoJson wird nicht gebraucht.
 - Ordner `Volvo_XC70_Standheizung` in den Sketchbook-Ordner kopieren, `Volvo_XC70_Standheizung.ino` öffnen, hochladen.
 - Update später: Sketch → Kompilierte Binärdatei exportieren → `.bin` im Web hochladen.
+
+## Diagnose
+- **http://<IP>/ping**: reine Textseite (Version, Laufzeit, Neustart-Grund, WLAN-Signal RSSI, Bus, WLAN-Restzeit).
+- Hängt die Seite: erst /ping aufrufen (auch vom Handy), dann melden, was kommt.
+- Seit v1.0.2: Nach jedem Software-Neustart (OTA, Neustart-Knopf) wird die gespeicherte Funk-Kalibrierung gelöscht
+  und beim WLAN-Start neu kalibriert, wie nach dem Einschalten.
 
 ## Bekannte offene Punkte
 - Noch nicht im Auto getestet: Leichtschlaf + Wecken, Wieder-Einschalten des WLANs nach dem Schlaf.
@@ -100,6 +103,7 @@ Ausführliche Anleitung: [docs/arduino-ide.md](../docs/arduino-ide.md).
 | `config.h` | Pins, CAN-IDs, Zeiten, Standardwerte |
 | `can_ctrl.*` | CAN-Empfang, Lampentaste, Start/Stopp, Blinker |
 | `power.*` | Spannungsmessung, Leichtschlaf |
-| `web.*`, `web_page.h` | Weboberfläche, Firmware-Update |
+| `web.*`, `web_page.h` | Weboberfläche (asynchroner Server), Firmware-Update |
+| `web/index.html`, `web/embed_html.py` | Quelle der Seite; nach Änderung `python3 web/embed_html.py` |
 | `settings.*` | Einstellungen im Flash |
 | `evlog.*` | Ereignisliste (RAM) + serielle Ausgabe 115200 Baud |

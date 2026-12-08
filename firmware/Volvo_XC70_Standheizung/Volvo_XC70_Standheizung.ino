@@ -9,6 +9,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_system.h>
+#include <esp_phy_init.h>
 #include "config.h"
 #include "settings.h"
 #include "evlog.h"
@@ -49,10 +50,10 @@ static void led(bool on) {
 
 static void wifiStart() {
   WiFi.persistent(false);
+  WiFi.mode(WIFI_OFF);                       // sauberer Ausgangszustand, auch nach Software-Neustart
   WiFi.mode(settings.staSsid.isEmpty() ? WIFI_AP : WIFI_AP_STA);
   WiFi.setSleep(false);                      // kein Modem-Sleep, sonst reagiert die Seite traege
   WiFi.softAP(settings.apSsid.c_str(), settings.apPass.c_str());
-  WiFi.setTxPower(WIFI_POWER_11dBm);         // reicht im/am Auto, kleinere Stromspitzen
   if (!settings.staSsid.isEmpty()) {
     WiFi.setAutoReconnect(true);
     WiFi.begin(settings.staSsid.c_str(), settings.staPass.c_str());
@@ -138,11 +139,16 @@ void setup() {
   pinMode(PIN_LED, OUTPUT);
   led(false);
 #endif
-  setCpuFrequencyMhz(80);   // spart Strom, reicht fuer CAN und WLAN
   esp_reset_reason_t rr = esp_reset_reason();
   resetReason = rr == ESP_RST_POWERON ? "Einschalten" : rr == ESP_RST_BROWNOUT ? "BROWNOUT (Spannungseinbruch!)" :
                 rr == ESP_RST_PANIC ? "Absturz" : (rr == ESP_RST_INT_WDT || rr == ESP_RST_TASK_WDT || rr == ESP_RST_WDT) ? "Watchdog" :
                 rr == ESP_RST_SW ? "Software-Neustart" : rr == ESP_RST_EXT ? "Reset-Taste" : "sonstiger";
+  if (rr != ESP_RST_POWERON && rr != ESP_RST_BROWNOUT) {
+    // Nach einem Software-Neustart (OTA, Neustart-Knopf) nimmt der ESP32 sonst die gespeicherte
+    // Funk-Kalibrierung. Beobachtung im Test: danach haengt das WLAN, nach Stromlos-Machen nicht.
+    // Gespeicherte Kalibrierung loeschen -> beim WLAN-Start wird komplett neu kalibriert (wie beim Einschalten).
+    esp_phy_erase_cal_data_in_nvs();
+  }
   settingsLoad();
   evlog("XC70 Standheizung %s startet (Grund: %s)", FW_VERSION, resetReason);
   powerBegin();

@@ -5,8 +5,15 @@
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
 2. **Werkzeuge → Board → Boardverwalter**, nach „esp32“ suchen und **esp32 von Espressif Systems** installieren (Version 3.x).
 
-## 2. Bibliotheken
-**Keine zusätzlichen Bibliotheken nötig.** Die Firmware nutzt nur, was der ESP32-Core mitbringt (CAN-Controller TWAI, WebServer, Update, Preferences).
+## 2. Bibliotheken installieren
+**Werkzeuge → Bibliotheken verwalten.** Für CAN wird keine Bibliothek gebraucht, der CAN-Controller (TWAI) ist im ESP32 eingebaut.
+
+| Suchen nach | Bibliothek | Autor |
+|---|---|---|
+| `ESPAsyncWebServer` | **ESP Async WebServer** | **ESP32Async** |
+| `AsyncTCP` | **Async TCP** | **ESP32Async** |
+
+Achtung: Es gibt ältere Bibliotheken mit gleichem Namen (z. B. von me-no-dev oder dvarrel). Bitte genau die von **ESP32Async** nehmen und keine zweite AsyncTCP bzw. ESPAsyncWebServer parallel installiert lassen.
 
 ## 3. Sketch öffnen
 Den Ordner `firmware/Volvo_XC70_Standheizung` komplett in deinen Sketchbook-Ordner kopieren und `Volvo_XC70_Standheizung.ino` öffnen. Alle `.cpp`/`.h`-Dateien im Ordner gehören dazu und erscheinen als Tabs. Der Ordnername muss gleich heißen wie die `.ino`-Datei.
@@ -27,6 +34,9 @@ Dann **Hochladen**. Im Seriellen Monitor (115200 Baud) erscheinen die Ereignisme
 2. Mit dem Handy verbinden und im Browser **http://192.168.4.1** öffnen.
 3. ⚠️ **Standardpasswörter sofort ändern!** Sie stehen öffentlich im Code. Wer im WLAN des Geräts ist, kann die Standheizung schalten.
 
-## 6. Spätere Updates ohne USB
+## 6. Weboberfläche ändern (optional)
+Die Seite liegt lesbar in `firmware/web/index.html` und ist gzip-komprimiert in `web_page.h` eingebettet. Nach einer Änderung `python3 embed_html.py` im Ordner `firmware/web` ausführen.
+
+## 7. Spätere Updates ohne USB
 - **Sketch → Kompilierte Binärdatei exportieren.** Die `.bin`-Datei (im Sketch-Ordner unter `build/…`) über die Weboberfläche hochladen.
 - Vorher das Auto aufschließen, damit der Bus wach ist und das WLAN an ist. Für längere Arbeiten in der Weboberfläche „WLAN 30 min an lassen“ drücken.

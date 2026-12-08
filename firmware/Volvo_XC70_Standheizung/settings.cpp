@@ -19,6 +19,12 @@ void settingsLoad() {
   settings.vMinStart   = prefs.getFloat("vStart", DEFAULT_VMIN_START);
   settings.vMinRun     = prefs.getFloat("vRun", DEFAULT_VMIN_RUN);
   prefs.end();
+  if (settings.staSsid.isEmpty() && prefs.begin("xc70", true)) {
+    // Noch kein Heim-WLAN eingetragen: aus den Einstellungen des CAN-Sniffers uebernehmen
+    settings.staSsid = prefs.getString("staSsid", "");
+    settings.staPass = prefs.getString("staPass", "");
+    prefs.end();
+  }
   if (settings.apPass.length() < 8) settings.apPass = DEFAULT_AP_PASS;
   if (!(settings.vbatCal > 0.5f && settings.vbatCal < 1.5f)) settings.vbatCal = 1.0f;
 }
