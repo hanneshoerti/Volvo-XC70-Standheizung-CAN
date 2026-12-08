@@ -1,5 +1,9 @@
 # Firmware mit der Arduino IDE aufspielen
 
+> **Ohne Kompilieren:** Fertige `.bin`-Dateien hängen an jedem [Release](../../releases) (von GitHub Actions automatisch gebaut).
+> - `Volvo_XC70_Standheizung.bin` für Updates über die Weboberfläche.
+> - `Volvo_XC70_Standheizung-komplett-ab-0x0.bin` für das erste Flashen per USB, z. B. mit dem [ESP Web Flasher](https://espressif.github.io/esptool-js/) (Adresse `0x0`).
+
 ## 1. ESP32-Unterstützung installieren (einmalig)
 1. **Datei → Einstellungen → Zusätzliche Boardverwalter-URLs:**
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
@@ -30,7 +34,7 @@ Den Ordner `firmware/Volvo_XC70_Standheizung` komplett in deinen Sketchbook-Ordn
 Dann **Hochladen**. Im Seriellen Monitor (115200 Baud) erscheinen die Ereignismeldungen. Klappt der Upload nicht: Während „Connecting…“ erscheint, die BOOT-Taste am Board gedrückt halten. Unter Windows ggf. den USB-Treiber (CP210x oder CH340, je nach Board) installieren.
 
 ## 5. Erster Start
-1. Der ESP32 öffnet für 10 Minuten ein eigenes WLAN **XC70-Heizung** (Standardpasswort `volvo2008`). Danach ist es nur an, solange der Bus wach ist (Details in [firmware/README.md](../firmware/README.md)).
+1. Der ESP32 öffnet für 10 Minuten ein eigenes WLAN **XC70-Heizung** (Standardpasswort `volvoxc70`). Danach ist es nur an, solange der Bus wach ist (Details in [firmware/README.md](../firmware/README.md)).
 2. Mit dem Handy verbinden und im Browser **http://192.168.4.1** öffnen.
 3. ⚠️ **Standardpasswörter sofort ändern!** Sie stehen öffentlich im Code. Wer im WLAN des Geräts ist, kann die Standheizung schalten.
 

@@ -1,0 +1,59 @@
+# Kompiliert die Firmware bei jedem Push und haengt sie bei einem Release automatisch an.
+name: Firmware bauen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SKETCH: firmware/Volvo_XC70_Standheizung
+      NAME: Volvo_XC70_Standheizung
+      # ESP32 Dev Module (passt fuer den D1 Mini), Partitionsschema "Minimal SPIFFS (1.9MB APP with OTA)"
+      FQBN: esp32:esp32:esp32:PartitionScheme=min_spiffs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: ESP32-Core installieren
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+
+      - name: Bibliotheken installieren (ESP32Async)
+        run: |
+          arduino-cli config set library.enable_unsafe_install true
+          arduino-cli lib install --git-url https://github.com/ESP32Async/AsyncTCP.git https://github.com/ESP32Async/ESPAsyncWebServer.git
+
+      - name: Kompilieren
+        run: arduino-cli compile --fqbn "$FQBN" --warnings default --output-dir build "$SKETCH"
+
+      - name: Dateien benennen
+        run: |
+          mkdir -p out
+          cp "build/$NAME.ino.bin" "out/$NAME.bin"
+          if [ -f "build/$NAME.ino.merged.bin" ]; then cp "build/$NAME.ino.merged.bin" "out/$NAME-komplett-ab-0x0.bin"; fi
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/*.bin
+
+      - name: An das Release anhaengen
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" out/*.bin --clobber

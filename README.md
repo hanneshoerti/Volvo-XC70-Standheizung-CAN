@@ -16,7 +16,7 @@ Ein einzelner Druck auf die Lampentaste bleibt ganz normal das Umfeldlicht.
 
 Weitere Funktionen der Firmware: Laufzeitbegrenzung (Standard 40 min), Schlafmodus bei ruhendem Bus, optionaler Unterspannungsschutz, kleine Weboberfläche mit Status, Start/Stopp und Firmware-Update über WLAN.
 
-> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.0.5 mit Schlafmodus ist **noch nicht im Fahrzeug getestet**.
+> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.0.6 mit Schlafmodus ist **noch nicht im Fahrzeug getestet**.
 
 ## Kompatibilität
 | | |
@@ -35,6 +35,9 @@ Wenn du es an einem anderen Fahrzeug ausprobierst, freuen wir uns über eine Rü
 | [docs/selbst-sniffen.md](docs/selbst-sniffen.md) | Wie man Botschaften am eigenen Auto findet |
 | [firmware/](firmware/) | Firmware für den ESP32 (Arduino-Sketch `Volvo_XC70_Standheizung`) |
 | [HAFTUNGSAUSSCHLUSS.md](HAFTUNGSAUSSCHLUSS.md) | Haftung, Sicherheit, Garantie |
+
+## Firmware herunterladen
+Die Firmware wird bei jeder Änderung automatisch von GitHub Actions kompiliert. Fertige `.bin`-Dateien hängen an den [Releases](../../releases). Selbst kompilieren mit der Arduino IDE: [docs/arduino-ide.md](docs/arduino-ide.md).
 
 ## Hardware in Kürze
 ![Verdrahtungsplan](docs/bilder/verdrahtung.svg)

@@ -1,6 +1,6 @@
 #pragma once
 // XC70 Standheizungs-Schalter: dauerhaft im Auto, schlaeft bei ruhendem Bus.
-#define FW_VERSION "1.0.5"
+#define FW_VERSION "1.0.6"
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -58,7 +58,7 @@
 
 // ---------- Standardwerte (im Web aenderbar) ----------
 #define DEFAULT_AP_SSID     "XC70-Heizung"
-#define DEFAULT_AP_PASS     "volvo2008"   // min. 8 Zeichen. OEFFENTLICH BEKANNT: im Webfrontend aendern!
+#define DEFAULT_AP_PASS     "volvoxc70"   // min. 8 Zeichen. OEFFENTLICH BEKANNT: im Webfrontend aendern!
 #define DEFAULT_MAX_RUN_MIN 40            // eigene Laufzeitbegrenzung, 0 = aus
 #define DEFAULT_WIFI_BUS_MIN 5            // WLAN bei Busaktivitaet + 5 min Nachlauf, 0 = nie
 #define DEFAULT_VMIN_START  11.8f
