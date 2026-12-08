@@ -9,7 +9,7 @@
 **Keine zusätzlichen Bibliotheken nötig.** Die Firmware nutzt nur, was der ESP32-Core mitbringt (CAN-Controller TWAI, WebServer, Update, Preferences).
 
 ## 3. Sketch öffnen
-Den Ordner `firmware/XC70_Standheizung` komplett in deinen Sketchbook-Ordner kopieren und `XC70_Standheizung.ino` öffnen. Alle `.cpp`/`.h`-Dateien im Ordner gehören dazu und erscheinen als Tabs. Der Ordnername muss gleich heißen wie die `.ino`-Datei.
+Den Ordner `firmware/Volvo_XC70_Standheizung` komplett in deinen Sketchbook-Ordner kopieren und `Volvo_XC70_Standheizung.ino` öffnen. Alle `.cpp`/`.h`-Dateien im Ordner gehören dazu und erscheinen als Tabs. Der Ordnername muss gleich heißen wie die `.ino`-Datei.
 
 ## 4. Board-Einstellungen (Menü Werkzeuge)
 | Einstellung | Wert |

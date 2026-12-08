@@ -1,8 +1,8 @@
-# Firmware: Standheizungs-Schalter (v1.0.0)
+# Firmware: Volvo XC70 Standheizung (v1.0.1)
 
-Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`XC70_Standheizung/`](XC70_Standheizung/).
+Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/).
 
-> ⚠️ **Stand v1.0.0: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.0.1: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -86,7 +86,7 @@ Ausführliche Anleitung: [docs/arduino-ide.md](../docs/arduino-ide.md).
 - Board: **ESP32 Dev Module** (oder „WEMOS D1 MINI ESP32“), esp32-Core 3.x von Espressif
 - Partition Scheme: **Minimal SPIFFS (1.9MB APP with OTA)**
 - **Keine zusätzlichen Bibliotheken nötig** (eingebauter WebServer, kein ArduinoJson/AsyncTCP mehr)
-- Ordner `XC70_Standheizung` in den Sketchbook-Ordner kopieren, `XC70_Standheizung.ino` öffnen, hochladen.
+- Ordner `Volvo_XC70_Standheizung` in den Sketchbook-Ordner kopieren, `Volvo_XC70_Standheizung.ino` öffnen, hochladen.
 - Update später: Sketch → Kompilierte Binärdatei exportieren → `.bin` im Web hochladen.
 
 ## Bekannte offene Punkte
