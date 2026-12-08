@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="Helvetica, Arial, sans-serif">
+<title>OBD-II-Buchse: benutzte Pins</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="40" y="45" font-size="24" font-weight="bold" fill="#111">OBD-II-Buchse im Fahrzeug (Blick auf die Buchse)</text>
+<text x="40" y="70" font-size="14" fill="#555">Belegung beim Volvo XC70 (P3). Vor dem Anschließen mit dem Multimeter prüfen: Pin 16 gegen Pin 4 ≈ 12 V.</text>
+<path d="M120 120 H780 L740 320 H160 Z" fill="#f2f2f2" stroke="#333" stroke-width="3" stroke-linejoin="round"/>
+<rect x="182.0" y="158" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="200.0" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">1</text>
+<rect x="253.39999999999998" y="158" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="271.4" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">2</text>
+<rect x="324.8" y="158" width="36" height="44" rx="5" fill="#1f77b4" stroke="#333" stroke-width="2"/>
+<text x="342.8" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">3</text>
+<rect x="396.20000000000005" y="158" width="36" height="44" rx="5" fill="#222" stroke="#333" stroke-width="2"/>
+<text x="414.20000000000005" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">4</text>
+<rect x="467.6" y="158" width="36" height="44" rx="5" fill="#222" stroke="#333" stroke-width="2"/>
+<text x="485.6" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">5</text>
+<rect x="539.0" y="158" width="36" height="44" rx="5" fill="#bbb" stroke="#333" stroke-width="2"/>
+<text x="557.0" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">6</text>
+<rect x="610.4000000000001" y="158" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="628.4000000000001" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">7</text>
+<rect x="681.8000000000001" y="158" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="699.8000000000001" y="186" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">8</text>
+<rect x="182.0" y="238" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="200.0" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">9</text>
+<rect x="253.39999999999998" y="238" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="271.4" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">10</text>
+<rect x="324.8" y="238" width="36" height="44" rx="5" fill="#2ca02c" stroke="#333" stroke-width="2"/>
+<text x="342.8" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">11</text>
+<rect x="396.20000000000005" y="238" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="414.20000000000005" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">12</text>
+<rect x="467.6" y="238" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="485.6" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">13</text>
+<rect x="539.0" y="238" width="36" height="44" rx="5" fill="#bbb" stroke="#333" stroke-width="2"/>
+<text x="557.0" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">14</text>
+<rect x="610.4000000000001" y="238" width="36" height="44" rx="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="628.4000000000001" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#333">15</text>
+<rect x="681.8000000000001" y="238" width="36" height="44" rx="5" fill="#d62728" stroke="#333" stroke-width="2"/>
+<text x="699.8000000000001" y="266" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">16</text>
+<rect x="60" y="356" width="22" height="18" rx="3" fill="#d62728" stroke="#333"/><text x="95" y="370" font-size="15" fill="#222">Pin 16: +12 V Dauerplus → Sicherung → Step-Down IN+</text>
+<rect x="60" y="380" width="22" height="18" rx="3" fill="#222" stroke="#333"/><text x="95" y="394" font-size="15" fill="#222">Pin 4: Fahrzeugmasse → GND</text>
+<rect x="60" y="404" width="22" height="18" rx="3" fill="#222" stroke="#333"/><text x="95" y="418" font-size="15" fill="#222">Pin 5: Signalmasse → GND</text>
+<rect x="60" y="428" width="22" height="18" rx="3" fill="#1f77b4" stroke="#333"/><text x="95" y="442" font-size="15" fill="#222">Pin 3: MS-CAN High → CANH am SN65HVD230</text>
+<rect x="60" y="452" width="22" height="18" rx="3" fill="#2ca02c" stroke="#333"/><text x="95" y="466" font-size="15" fill="#222">Pin 11: MS-CAN Low → CANL am SN65HVD230</text>
+<rect x="60" y="476" width="22" height="18" rx="3" fill="#bbb" stroke="#333"/><text x="95" y="490" font-size="15" fill="#222">Pins 6/14: HS-CAN (Motor, Getriebe): NICHT anschließen</text>
+</svg>

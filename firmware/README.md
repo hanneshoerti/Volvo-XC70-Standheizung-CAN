@@ -1,0 +1,105 @@
+# Firmware: Standheizungs-Schalter (v1.0.0)
+
+Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`XC70_Standheizung/`](XC70_Standheizung/).
+
+> ⚠️ **Stand v1.0.0: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+
+## Bedienung
+| Aktion | Wirkung |
+|---|---|
+| Lampentaste am Schlüssel **2× in 3 s** | Heizung an bzw. aus |
+| Quittung **4× kurz** | Start wird gesendet |
+| Quittung **2× lang** | Stopp wird gesendet |
+| Quittung **6× ganz kurz** | Start abgelehnt, Batterie zu schwach (nur mit Spannungsmessung) |
+
+Start oder Stopp: Innerhalb von 3 min nach dem eigenen letzten Befehl zählt dieser, sonst der Status 470 (09/0A/0D = läuft).
+Die Blinker bekommen nach jedem Blinken 15× 88 + 5× 08. Startet der ESP mitten im Blinken neu, schickt er sofort die Aus-Sequenz.
+
+## Weboberfläche
+WLAN **XC70-Heizung**, Standardpasswort `volvo2008`, Browser **http://192.168.4.1**
+
+> ⚠️ **Das Standardpasswort ist öffentlich bekannt. Bitte beim ersten Start unter Einstellungen ändern!** Wer im WLAN des Geräts ist, kann die Heizung schalten und neue Firmware aufspielen.
+
+- Heizungsstatus (470), Start/Stopp, letztes Ergebnis, Restzeit der Laufzeitgrenze, Batteriespannung, Ereignisliste
+- Einstellungen, Firmware-Update (.bin hochladen), Neustart, Knopf „WLAN 30 min an lassen“
+
+## Wann ist das WLAN an?
+WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher:
+1. **10 min nach dem Einstecken / Neustart**
+2. **Solange der CAN-Bus wach ist + 5 min Nachlauf** (Auto offen, Fahrt, Heizung läuft). Einstellbar, 0 = aus.
+3. **Jeder Seitenaufruf** hält es mind. 3 min an, der Knopf „WLAN 30 min“ für längere Arbeiten (Update).
+
+Schläft der Bus (Auto abgeschlossen, alles ruhig), schläft auch der ESP, und die Seite ist nicht erreichbar.
+Zum Updaten: Auto aufschließen (weckt den Bus), dann ist das WLAN da.
+
+## Warum Leichtschlaf statt Tiefschlaf?
+- Aus dem **Tiefschlaf** bootet der ESP32 neu (ca. 250–400 ms). Die Lampentaste kommt aber schon ~60 ms nach dem Wecken
+  des Busses. Der erste Druck würde regelmäßig verpasst.
+- Im **Leichtschlaf** wacht er bei der ersten Flanke an CRX in ~1 ms auf, alles im RAM bleibt erhalten (letzter Befehl,
+  Ereignisliste, Laufzeitgrenze). Der Chip braucht dabei ca. 0,8 mA statt ~0,01 mA.
+- Der Unterschied ist unerheblich, weil andere Bauteile mehr ziehen (siehe Ruhestrom). Außerdem kann GPIO5 (CTX) im
+  Leichtschlaf sicher auf High gehalten werden; im Tiefschlaf ist das bei diesem Pin heikel (dominanter Pegel = Bus gestört).
+
+## Ruhestrom (Schätzung, bitte nachmessen)
+| Verbraucher | ca. |
+|---|---|
+| ESP32 im Leichtschlaf | 0,8 mA |
+| SN65HVD230 normal | ~10 mA (!) |
+| SN65HVD230 im Standby (Rs high) | ~0,4 mA |
+| Spannungsregler auf dem Board, Step-Down | 0,1–5 mA je nach Typ |
+
+Ohne Umbau ist der Transceiver der größte Verbraucher. Das sind bei 12 V grob 4–6 mA, also ca. 100–150 mAh am Tag.
+Für ein paar Tage Standzeit unkritisch, über Wochen merklich.
+**Optionaler Umbau:** Rs (Pin 8 des SN65HVD230) mit einem freien GPIO verbinden (z. B. GPIO16) und in `config.h`
+`#define PIN_CAN_RS 16` setzen. Auf dem WCMCU-230 liegt Rs über die Platine an GND, die Verbindung muss getrennt werden
+(vorher mit Durchgangsprüfer schauen). Im Standby bleibt laut TI-Datenblatt der Empfänger aktiv, das Wecken über CRX
+sollte also weiter gehen. Bitte nach dem Umbau testen.
+Ein Step-Down mit kleinem Eigenverbrauch (z. B. MP1584 statt LM2596) hilft auch.
+
+## Spannungsmessung / Unterspannungsschutz (optional)
+Ohne Messung läuft alles, nur der Schutz fehlt. Die Heizung selbst schaltet bei ca. 10,5 V ab, das ist für die Batterie spät.
+Schaltung, OBD Pin 16 (Dauerplus) nach GPIO36 (beschriftet SVP / VP):
+```
++12 V (OBD 16) ──[100 kΩ]──┬── GPIO36
+                           ├──[22 kΩ]── GND
+                           └──[100 nF]── GND
+```
+Bei 15 V liegen am Pin 2,7 V (Messbereich bis ca. 3,1 V). Der Teiler zieht ca. 0,1 mA.
+Danach im Web „Spannungsmessung ist verdrahtet“ ankreuzen, mit dem Multimeter an der Batterie messen und den Wert
+unter „Kalibrieren“ eintragen.
+- **Start** nur ab 11,8 V (einstellbar), gilt für Schlüssel und Web.
+- **Stopp**, wenn die Heizung läuft und die Spannung 60 s unter 11,3 V liegt. Die ersten 2 min nach einem eigenen Start
+  (Glühstift) werden ignoriert.
+
+## Laufzeitbegrenzung
+Eigene Starts (Schlüssel/Web) werden nach **40 min** (einstellbar, 0 = aus) gestoppt. Starts über den Timer im Auto
+bleiben unberührt. Meldet 470 vorher „aus“, endet die Überwachung.
+
+## Hardware-Hinweise
+- **Elko** 470–1000 µF (16 V) + 100 nF direkt an 5 V/GND des D1 Mini. Beim Einschalten des WLANs gibt es Stromspitzen,
+  sonst Brownout-Neustarts (stehen im Web unter „Letzter Neustart“).
+- Die Sendeleistung ist auf 11 dBm reduziert (kleinere Spitzen, reicht ums Auto herum).
+- Verkabelung wie beim Sniffer: CTX = GPIO5, CRX = GPIO4, CANH = OBD 3, CANL = OBD 11, R2 (120 Ω) ausgelötet.
+
+## Arduino IDE
+Ausführliche Anleitung: [docs/arduino-ide.md](../docs/arduino-ide.md).
+- Board: **ESP32 Dev Module** (oder „WEMOS D1 MINI ESP32“), esp32-Core 3.x von Espressif
+- Partition Scheme: **Minimal SPIFFS (1.9MB APP with OTA)**
+- **Keine zusätzlichen Bibliotheken nötig** (eingebauter WebServer, kein ArduinoJson/AsyncTCP mehr)
+- Ordner `XC70_Standheizung` in den Sketchbook-Ordner kopieren, `XC70_Standheizung.ino` öffnen, hochladen.
+- Update später: Sketch → Kompilierte Binärdatei exportieren → `.bin` im Web hochladen.
+
+## Bekannte offene Punkte
+- Noch nicht im Auto getestet: Leichtschlaf + Wecken, Wieder-Einschalten des WLANs nach dem Schlaf.
+- Schutz gegen Dauer-Wecken: Wacht der ESP 5× hintereinander ohne echten Frame auf (z. B. Störung an CRX),
+  weckt er nur noch alle 60 s per Timer, bis wieder Frames kommen.
+
+## Dateien
+| Datei | Inhalt |
+|---|---|
+| `config.h` | Pins, CAN-IDs, Zeiten, Standardwerte |
+| `can_ctrl.*` | CAN-Empfang, Lampentaste, Start/Stopp, Blinker |
+| `power.*` | Spannungsmessung, Leichtschlaf |
+| `web.*`, `web_page.h` | Weboberfläche, Firmware-Update |
+| `settings.*` | Einstellungen im Flash |
+| `evlog.*` | Ereignisliste (RAM) + serielle Ausgabe 115200 Baud |

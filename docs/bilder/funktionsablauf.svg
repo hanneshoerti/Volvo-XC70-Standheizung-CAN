@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="Helvetica, Arial, sans-serif">
+  <title>Funktionsablauf: Funkschlüssel → ESP32 → Standheizung</title>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#333"/></marker></defs>
+  <style>.b{fill:#f7f7f7;stroke:#333;stroke-width:2}.h{font-size:17px;font-weight:bold;fill:#222}.t{font-size:13px;fill:#333}.m{font-size:13px;fill:#1f4e8c;font-family:Menlo,Consolas,monospace}.ar{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <text x="40" y="45" font-size="24" font-weight="bold" fill="#111">Funktionsablauf: Lampentaste am Schlüssel startet die Standheizung</text>
+  <text x="40" y="70" font-size="14" fill="#555">MS-CAN (Komfort-Bus), 125 kbit/s, 11-Bit-IDs. Byte-Nummern von 1 an gezählt.</text>
+
+  <!-- Bus -->
+  <rect x="40" y="290" width="1120" height="26" rx="4" fill="#dfe9f5" stroke="#1f77b4" stroke-width="2"/>
+  <text x="600" y="308" font-size="14" font-weight="bold" fill="#1f4e8c" text-anchor="middle">MS-CAN (OBD Pin 3 / 11)</text>
+
+  <!-- Schlüssel -->
+  <rect class="b" x="40" y="110" width="200" height="110" rx="8"/>
+  <text class="h" x="58" y="140">Funkschlüssel</text>
+  <text class="t" x="58" y="165">Lampentaste</text>
+  <text class="t" x="58" y="185">2× innerhalb von 3 s</text>
+  <path class="ar" d="M240 165 H300" stroke-dasharray="6 4"/>
+  <text class="t" x="246" y="155">Funk</text>
+
+  <!-- CEM -->
+  <rect class="b" x="300" y="110" width="210" height="110" rx="8"/>
+  <text class="h" x="318" y="140">CEM</text>
+  <text class="t" x="318" y="162">Zentralelektronik</text>
+  <text class="m" x="318" y="185">501: weckt den Bus</text>
+  <text class="m" x="318" y="205">180 B2: 36 / 24</text>
+  <path class="ar" d="M405 220 V288"/>
+
+  <!-- ESP -->
+  <rect class="b" x="560" y="100" width="300" height="140" rx="8" style="fill:#fff6e8;stroke:#ff7f0e"/>
+  <text class="h" x="578" y="130">ESP32 + SN65HVD230</text>
+  <text class="t" x="578" y="152">1. erkennt 2× Lampe (180 Byte 2)</text>
+  <text class="t" x="578" y="172">2. quittiert sofort per Spiegelblinker</text>
+  <text class="t" x="578" y="192">3. schläft der Bus: erst wecken</text>
+  <text class="t" x="578" y="212">4. sendet Start/Stopp (0B0)</text>
+  <text class="t" x="578" y="232">5. liest Heizungsstatus (470)</text>
+  <path class="ar" d="M650 288 V242"/>
+  <text class="t" x="600" y="270">liest</text>
+  <path class="ar" d="M770 242 V288"/>
+  <text class="t" x="780" y="270">sendet</text>
+
+  <!-- Heizung -->
+  <rect class="b" x="560" y="380" width="300" height="140" rx="8"/>
+  <text class="h" x="578" y="410">Standheizung</text>
+  <text class="m" x="578" y="435">0B0 B3: 03 = Start, 02 = Stopp</text>
+  <text class="t" x="578" y="455">(20× im 50-ms-Takt)</text>
+  <text class="m" x="578" y="480">470 B7: 08 aus, 09 startet,</text>
+  <text class="m" x="578" y="500">        0A / 0D läuft</text>
+  <path class="ar" d="M680 318 V378"/>
+  <path class="ar" d="M760 378 V318"/>
+
+  <!-- Türmodule -->
+  <rect class="b" x="920" y="380" width="240" height="140" rx="8"/>
+  <text class="h" x="938" y="410">Türmodule</text>
+  <text class="m" x="938" y="435">06C B4: E8 an, 88 aus,</text>
+  <text class="m" x="938" y="455">        08 Ruhewert</text>
+  <text class="t" x="938" y="480">Spiegelblinker:</text>
+  <text class="t" x="938" y="500">4× kurz = Start, 2× lang = Stopp</text>
+  <path class="ar" d="M1040 318 V378"/>
+
+  <text x="40" y="570" font-size="12" fill="#777">Nur am XC70 Baujahr 2008 mit Keyless getestet. Andere Modelle, Baujahre und Heizungstypen sind ungetestet.</text>
+</svg>

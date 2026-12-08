@@ -1,0 +1,13 @@
+# Build-Ausgaben
+.pio/
+build/
+*.bin
+*.elf
+# Eigene Mitschnitte nicht versehentlich veröffentlichen
+*.log
+*.csv
+mitschnitte/
+# Editor/OS
+.vscode/
+.DS_Store
+Thumbs.db

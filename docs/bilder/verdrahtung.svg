@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="Helvetica, Arial, sans-serif">
+  <title>Verdrahtung: ESP32 D1 Mini + SN65HVD230 am OBD-Anschluss</title>
+  <style>
+    .box{fill:#f7f7f7;stroke:#333;stroke-width:2}
+    .hd{font-size:17px;font-weight:bold;fill:#222}
+    .sub{font-size:12px;fill:#555}
+    .pin{font-size:13px;fill:#222}
+    .lbl{font-size:12px;fill:#333}
+    .w{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .v12{stroke:#d62728}.v5{stroke:#ff7f0e}.v33{stroke:#c43bb0}.gnd{stroke:#222}
+    .ch{stroke:#1f77b4}.cl{stroke:#2ca02c}.tx{stroke:#bcbd22}.rx{stroke:#8c564b}
+    .dot{fill:#222}
+  </style>
+  <rect x="0" y="0" width="1200" height="780" fill="#fff"/>
+  <text x="40" y="45" font-size="24" font-weight="bold" fill="#111">Verdrahtung: ESP32 D1 Mini + SN65HVD230 am OBD-Anschluss (MS-CAN)</text>
+  <text x="40" y="72" class="sub" font-size="14">Schematische Darstellung, nicht maßstäblich. Die Lage der Pins am echten Modul kann abweichen: Beschriftung auf der Platine beachten.</text>
+
+  <!-- OBD -->
+  <rect class="box" x="40" y="150" width="200" height="350" rx="8"/>
+  <text class="hd" x="60" y="178">OBD-II-Stecker</text>
+  <text class="sub" x="60" y="485">(steckt in der Fahrzeugbuchse)</text>
+  <text class="pin" x="60" y="205">Pin 16  +12 V Dauerplus</text>
+  <text class="pin" x="60" y="265">Pin 4  Fahrzeugmasse</text>
+  <text class="pin" x="60" y="315">Pin 5  Signalmasse</text>
+  <text class="pin" x="60" y="405">Pin 3  MS-CAN High</text>
+  <text class="pin" x="60" y="455">Pin 11  MS-CAN Low</text>
+  <g class="dot"><circle cx="240" cy="200" r="4"/><circle cx="240" cy="260" r="4"/><circle cx="240" cy="310" r="4"/><circle cx="240" cy="400" r="4"/><circle cx="240" cy="450" r="4"/></g>
+
+  <!-- 12 V mit Sicherung -->
+  <path class="w v12" d="M240 200 H300 M360 200 H440"/>
+  <rect x="300" y="190" width="60" height="20" rx="4" fill="#fff" stroke="#d62728" stroke-width="2"/>
+  <line x1="300" y1="200" x2="360" y2="200" stroke="#d62728" stroke-width="1.5"/>
+  <text class="lbl" x="285" y="180">Sicherung 1 A</text>
+  <text class="lbl" x="294" y="228">(empfohlen)</text>
+
+  <!-- Masse OBD -->
+  <path class="w gnd" d="M240 260 H280 M240 310 H280 M280 260 V310 M280 290 H440"/>
+  <circle class="dot" cx="280" cy="290" r="4"/>
+  <text class="lbl" x="300" y="282">GND</text>
+
+  <!-- Step-Down -->
+  <rect class="box" x="440" y="160" width="160" height="170" rx="8"/>
+  <text class="hd" x="455" y="250">Step-Down</text>
+  <text class="hd" x="455" y="270">12 V → 5 V</text>
+  <text class="sub" x="455" y="290">vorher auf 5,0 V</text>
+  <text class="sub" x="455" y="305">einstellen!</text>
+  <text class="pin" x="448" y="195">IN+</text><text class="pin" x="448" y="320">IN−</text>
+  <text class="pin" x="555" y="195">OUT+</text><text class="pin" x="555" y="320">OUT−</text>
+
+  <!-- 5 V -->
+  <path class="w v5" d="M600 200 H800"/>
+  <text class="lbl" x="690" y="190">5 V</text>
+  <!-- GND Sammelleitung -->
+  <path class="w gnd" d="M600 290 H670 M670 240 V640 M670 240 H800"/>
+  <circle class="dot" cx="670" cy="290" r="4"/>
+  <!-- C1 -->
+  <circle class="dot" cx="630" cy="200" r="4"/><circle class="dot" cx="630" cy="290" r="4"/>
+  <path class="w gnd" d="M630 200 V238 M630 252 V290" style="stroke:#555"/>
+  <line x1="616" y1="238" x2="644" y2="238" stroke="#222" stroke-width="3"/>
+  <path d="M616 254 Q630 246 644 254" fill="none" stroke="#222" stroke-width="3"/>
+  <text class="lbl" x="648" y="234">+</text>
+  <text class="lbl" x="445" y="352">C1: Elko 470–1000 µF (≥ 10 V)</text>
+  <text class="lbl" x="445" y="367">am 5-V-Ausgang</text>
+
+  <!-- ESP32 -->
+  <rect class="box" x="800" y="160" width="200" height="280" rx="8"/>
+  <text class="hd" x="850" y="290">ESP32</text>
+  <text class="hd" x="850" y="310">D1 Mini</text>
+  <text class="pin" x="808" y="205">VCC (5 V)</text>
+  <text class="pin" x="808" y="245">GND</text>
+  <text class="pin" x="808" y="325">3V3</text>
+  <text class="pin" x="808" y="375">GPIO 5</text>
+  <text class="pin" x="808" y="415">GPIO 4</text>
+  <g class="dot"><circle cx="800" cy="200" r="4"/><circle cx="800" cy="240" r="4"/><circle cx="800" cy="320" r="4"/><circle cx="800" cy="370" r="4"/><circle cx="800" cy="410" r="4"/></g>
+
+  <!-- 3V3 -->
+  <path class="w v33" d="M800 320 H700 V600 H600"/>
+  <text class="lbl" x="706" y="315">3,3 V</text>
+  <!-- C2 -->
+  <circle class="dot" cx="770" cy="240" r="4"/><circle class="dot" cx="770" cy="320" r="4"/>
+  <path class="w" d="M770 240 V273 M770 287 V320" style="stroke:#555"/>
+  <path d="M756 275 Q770 267 784 275" fill="none" stroke="#222" stroke-width="3"/>
+  <line x1="756" y1="287" x2="784" y2="287" stroke="#222" stroke-width="3"/>
+  <text class="lbl" x="789" y="300" text-anchor="start" font-size="11">+</text>
+  <text class="lbl" x="682" y="272">C2</text>
+  <text class="lbl" x="682" y="287">100 µF</text>
+
+  <!-- TX / RX -->
+  <path class="w tx" d="M800 370 H730 V560 H600"/>
+  <path class="w rx" d="M800 410 H760 V520 H600"/>
+  <text class="lbl" x="612" y="553">TX</text>
+  <text class="lbl" x="612" y="513">RX</text>
+
+  <!-- Transceiver -->
+  <rect class="box" x="440" y="480" width="160" height="200" rx="8"/>
+  <text class="hd" x="440" y="472">SN65HVD230</text>
+  <text class="sub" x="455" y="595">Modul</text>
+  <text class="sub" x="455" y="610">WCMCU-230</text>
+  <text class="pin" x="560" y="525">CRX</text>
+  <text class="pin" x="560" y="565">CTX</text>
+  <text class="pin" x="562" y="605">3V3</text>
+  <text class="pin" x="560" y="645">GND</text>
+  <text class="pin" x="448" y="555">CANH</text>
+  <text class="pin" x="448" y="635">CANL</text>
+  <g class="dot"><circle cx="600" cy="520" r="4"/><circle cx="600" cy="560" r="4"/><circle cx="600" cy="600" r="4"/><circle cx="600" cy="640" r="4"/><circle cx="440" cy="560" r="4"/><circle cx="440" cy="620" r="4"/></g>
+  <path class="w gnd" d="M670 640 H600"/>
+  <!-- R2 -->
+  <rect x="455" y="650" width="70" height="22" rx="3" fill="#fff" stroke="#d62728" stroke-width="2"/>
+  <text x="463" y="666" font-size="12" fill="#d62728">R2 120 Ω</text>
+  <path d="M452 647 L528 675 M528 647 L452 675" stroke="#d62728" stroke-width="1.5" opacity="0.7"/>
+  <text x="440" y="705" font-size="13" font-weight="bold" fill="#d62728">R2 (120 Ω, meist „121“) auslöten:</text>
+  <text x="440" y="722" font-size="13" fill="#d62728">Der Bus im Auto ist schon terminiert.</text>
+
+  <!-- CAN -->
+  <path class="w ch" d="M240 400 H360 V560 H440"/>
+  <path class="w cl" d="M240 450 H330 V620 H440"/>
+  <text class="lbl" x="366" y="480">CANH</text>
+  <text class="lbl" x="280" y="540">CANL</text>
+  <text class="sub" x="250" y="660">CANH/CANL verdrillt</text>
+  <text class="sub" x="250" y="675">führen, kurz halten</text>
+
+  <!-- Legende -->
+  <rect x="820" y="480" width="340" height="250" rx="8" fill="#fff" stroke="#bbb"/>
+  <text class="hd" x="840" y="508">Legende</text>
+  <g font-size="13" fill="#222">
+    <line x1="840" y1="530" x2="880" y2="530" stroke="#d62728" stroke-width="4"/><text x="890" y="535">+12 V (Dauerplus, OBD Pin 16)</text>
+    <line x1="840" y1="555" x2="880" y2="555" stroke="#ff7f0e" stroke-width="4"/><text x="890" y="560">5 V (Step-Down → VCC)</text>
+    <line x1="840" y1="580" x2="880" y2="580" stroke="#c43bb0" stroke-width="4"/><text x="890" y="585">3,3 V (ESP 3V3 → Transceiver)</text>
+    <line x1="840" y1="605" x2="880" y2="605" stroke="#222" stroke-width="4"/><text x="890" y="610">Masse (OBD Pin 4 und 5)</text>
+    <line x1="840" y1="630" x2="880" y2="630" stroke="#1f77b4" stroke-width="4"/><text x="890" y="635">CAN High → OBD Pin 3</text>
+    <line x1="840" y1="655" x2="880" y2="655" stroke="#2ca02c" stroke-width="4"/><text x="890" y="660">CAN Low → OBD Pin 11</text>
+    <line x1="840" y1="680" x2="880" y2="680" stroke="#bcbd22" stroke-width="4"/><text x="890" y="685">GPIO 5 → CTX (Senden)</text>
+    <line x1="840" y1="705" x2="880" y2="705" stroke="#8c564b" stroke-width="4"/><text x="890" y="710">CRX → GPIO 4 (Empfangen)</text>
+  </g>
+  <text x="40" y="765" font-size="12" fill="#777">Nur MS-CAN (125 kbit/s, Pins 3/11). Die Pins 6/14 (HS-CAN, Motor/Getriebe) nicht anschließen. Nachbau auf eigene Gefahr, siehe HAFTUNGSAUSSCHLUSS.md.</text>
+</svg>
