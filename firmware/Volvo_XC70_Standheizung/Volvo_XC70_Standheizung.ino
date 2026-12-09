@@ -49,6 +49,7 @@ static void led(bool on) {
 }
 
 static void wifiStart() {
+  setCpuFrequencyMhz(CPU_MHZ_WIFI);
   WiFi.persistent(false);
   WiFi.mode(WIFI_OFF);                       // sauberer Ausgangszustand, auch nach Software-Neustart
   WiFi.mode(settings.staSsid.isEmpty() ? WIFI_AP : WIFI_AP_STA);
@@ -69,6 +70,7 @@ static void wifiStop() {
   WiFi.softAPdisconnect(true);
   WiFi.disconnect(true);
   WiFi.mode(WIFI_OFF);
+  setCpuFrequencyMhz(CPU_MHZ_IDLE);
   wifiOn = false;
   led(false);
   evlog("WLAN aus");
@@ -77,6 +79,7 @@ static void wifiStop() {
 static void wifiManage() {
   if (webTouched()) wifiKeep(WIFI_WEB_KEEP_MIN * 60000UL);
   if (webMaintRequested()) { wifiKeep(WIFI_MAINT_MIN * 60000UL); evlog("WLAN bleibt %d min an", WIFI_MAINT_MIN); }
+  if (wifiOn && WiFi.softAPgetStationNum() > 0) wifiKeep(WIFI_CLIENT_KEEP_MIN * 60000UL);   // jemand ist verbunden
   if (hi.busAwake && settings.wifiBusMin) wifiKeep(settings.wifiBusMin * 60000UL);
   if (wifiWanted && (int32_t)(millis() - wifiUntil) >= 0) wifiWanted = false;
   if (webBusy()) wifiWanted = true;          // Upload/Neustart nicht abwuergen

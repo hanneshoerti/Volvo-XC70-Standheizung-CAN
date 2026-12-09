@@ -39,7 +39,7 @@ small{color:#888}.warn{color:#f66}
 <form id="set" onsubmit="return saveSet()">
 <label><input type="checkbox" name="lamp"> 2x Lampentaste am Schluessel schaltet die Heizung</label>
 <label>Laufzeitbegrenzung fuer eigene Starts (min, 0 = aus)</label><input type="number" name="maxRun" min="0" max="180">
-<label>WLAN bei Busaktivitaet, Nachlauf (min, 0 = nur nach Einstecken / Knopf)</label><input type="number" name="wifiBus" min="0" max="120">
+<label>WLAN bei Busaktivitaet, Nachlauf (min, 0 = aus, empfohlen; WLAN dann nur nach dem Einstecken)</label><input type="number" name="wifiBus" min="0" max="120">
 <label><input type="checkbox" name="vbatEn"> Spannungsmessung ist verdrahtet (GPIO36)</label>
 <label>Mindestspannung fuer Start (V)</label><input type="number" step="0.1" name="vStart">
 <label>Abschalten unter (V, 60 s lang)</label><input type="number" step="0.1" name="vRun">

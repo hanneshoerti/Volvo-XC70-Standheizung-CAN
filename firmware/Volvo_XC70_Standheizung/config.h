@@ -1,6 +1,6 @@
 #pragma once
 // XC70 Standheizungs-Schalter: dauerhaft im Auto, schlaeft bei ruhendem Bus.
-#define FW_VERSION "1.0.6"
+#define FW_VERSION "1.0.7"
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -44,8 +44,11 @@
 
 // ---------- Schlaf / WLAN ----------
 #define BUS_QUIET_MS        3000     // so lange kein Frame = Bus schlaeft
-#define MIN_AWAKE_MS        5000     // nach dem Aufwachen mindestens so lange wach bleiben
-#define WIFI_BOOT_MIN       10       // nach dem Einstecken/Neustart: WLAN 10 min an
+#define MIN_AWAKE_MS        2000     // nach dem Aufwachen mindestens so lange wach bleiben
+#define WIFI_BOOT_MIN       5        // nach dem Einstecken/Neustart: WLAN 5 min an (bleibt an, solange jemand verbunden ist)
+#define WIFI_CLIENT_KEEP_MIN 2       // solange ein Geraet mit dem AP verbunden ist: WLAN mind. 2 min weiter an
+#define CPU_MHZ_WIFI        160      // CPU-Takt mit WLAN
+#define CPU_MHZ_IDLE        80       // CPU-Takt ohne WLAN (spart ca. 10-20 mA, CAN laeuft weiter)
 #define WIFI_WEB_KEEP_MIN   3        // jeder Seitenaufruf haelt das WLAN mind. 3 min an
 #define WIFI_MAINT_MIN      30       // Knopf "Wartung": WLAN 30 min an
 #define NOFRAME_WAKES_MAX   5        // so oft ohne echten Frame aufgewacht -> Stoerung, nur noch Timer-Wecken
@@ -60,6 +63,6 @@
 #define DEFAULT_AP_SSID     "XC70-Heizung"
 #define DEFAULT_AP_PASS     "volvoxc70"   // min. 8 Zeichen. OEFFENTLICH BEKANNT: im Webfrontend aendern!
 #define DEFAULT_MAX_RUN_MIN 40            // eigene Laufzeitbegrenzung, 0 = aus
-#define DEFAULT_WIFI_BUS_MIN 5            // WLAN bei Busaktivitaet + 5 min Nachlauf, 0 = nie
+#define DEFAULT_WIFI_BUS_MIN 0            // WLAN bei Busaktivitaet + Nachlauf (min), 0 = nie (Standard: das CEM weckt den Bus z. B. bei gesetztem Timer jede Minute)
 #define DEFAULT_VMIN_START  11.8f
 #define DEFAULT_VMIN_RUN    11.3f

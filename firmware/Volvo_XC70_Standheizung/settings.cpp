@@ -13,7 +13,7 @@ void settingsLoad() {
   settings.staPass     = prefs.getString("staPass", "");
   settings.lampTrigger = prefs.getBool("lamp", true);
   settings.maxRunMin   = prefs.getUShort("maxRun", DEFAULT_MAX_RUN_MIN);
-  settings.wifiBusMin  = prefs.getUShort("wifiBus", DEFAULT_WIFI_BUS_MIN);
+  settings.wifiBusMin  = prefs.getUShort("wifiBusM", DEFAULT_WIFI_BUS_MIN);
   settings.vbatEnabled = prefs.getBool("vbatEn", false);
   settings.vbatCal     = prefs.getFloat("vbatCal", 1.0f);
   settings.vMinStart   = prefs.getFloat("vStart", DEFAULT_VMIN_START);
@@ -37,7 +37,7 @@ void settingsSave() {
   prefs.putString("staPass", settings.staPass);
   prefs.putBool("lamp", settings.lampTrigger);
   prefs.putUShort("maxRun", settings.maxRunMin);
-  prefs.putUShort("wifiBus", settings.wifiBusMin);
+  prefs.putUShort("wifiBusM", settings.wifiBusMin);
   prefs.putBool("vbatEn", settings.vbatEnabled);
   prefs.putFloat("vbatCal", settings.vbatCal);
   prefs.putFloat("vStart", settings.vMinStart);

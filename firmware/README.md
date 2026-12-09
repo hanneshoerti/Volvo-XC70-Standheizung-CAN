@@ -1,8 +1,8 @@
-# Firmware: Volvo XC70 Standheizung (v1.0.6)
+# Firmware: Volvo XC70 Standheizung (v1.0.7)
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.0.6: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.0.7: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -21,13 +21,15 @@ WLAN **XC70-Heizung**, Standardpasswort `volvoxc70` (**bitte ändern!**), Browse
 - Einstellungen, Firmware-Update (.bin hochladen), Neustart, Knopf „WLAN 30 min an lassen“
 
 ## Wann ist das WLAN an?
-WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher:
-1. **10 min nach dem Einstecken / Neustart**
-2. **Solange der CAN-Bus wach ist + 5 min Nachlauf** (Auto offen, Fahrt, Heizung läuft). Einstellbar, 0 = aus.
-3. **Jeder Seitenaufruf** hält es mind. 3 min an, der Knopf „WLAN 30 min“ für längere Arbeiten (Update).
+WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher (ab v1.0.7):
+1. **5 min nach dem Einstecken / Neustart.** Verbindet sich niemand, geht es aus.
+2. **Solange ein Gerät mit dem Access Point verbunden ist** bzw. die Seite benutzt wird (jeder Aufruf hält es 3 min an),
+   Knopf „WLAN 30 min“ für längere Arbeiten (Update).
+3. Optional **bei Busaktivität + Nachlauf** (Einstellung, Standard 0 = aus). Vorsicht: Mit gesetztem Heizungs-Timer weckt
+   das CEM den Bus jede Minute, das WLAN wäre dann praktisch dauernd an.
 
-Schläft der Bus (Auto abgeschlossen, alles ruhig), schläft auch der ESP, und die Seite ist nicht erreichbar.
-Zum Updaten: Auto aufschließen (weckt den Bus), dann ist das WLAN da.
+Danach ist der ESP nicht mehr per WLAN erreichbar, auch nicht übers Heim-WLAN. Zum Ändern oder Updaten: kurz ausstecken.
+Ohne WLAN läuft die CPU mit 80 statt 160 MHz.
 
 ## Warum Leichtschlaf statt Tiefschlaf?
 - Aus dem **Tiefschlaf** bootet der ESP32 neu (ca. 250–400 ms). Die Lampentaste kommt aber schon ~60 ms nach dem Wecken

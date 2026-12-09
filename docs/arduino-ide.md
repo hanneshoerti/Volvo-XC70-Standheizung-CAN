@@ -34,7 +34,7 @@ Den Ordner `firmware/Volvo_XC70_Standheizung` komplett in deinen Sketchbook-Ordn
 Dann **Hochladen**. Im Seriellen Monitor (115200 Baud) erscheinen die Ereignismeldungen. Klappt der Upload nicht: Während „Connecting…“ erscheint, die BOOT-Taste am Board gedrückt halten. Unter Windows ggf. den USB-Treiber (CP210x oder CH340, je nach Board) installieren.
 
 ## 5. Erster Start
-1. Der ESP32 öffnet für 10 Minuten ein eigenes WLAN **XC70-Heizung** (Standardpasswort `volvoxc70`). Danach ist es nur an, solange der Bus wach ist (Details in [firmware/README.md](../firmware/README.md)).
+1. Der ESP32 öffnet nach dem Einstecken für 5 Minuten ein eigenes WLAN **XC70-Heizung** (Standardpasswort `volvoxc70`). Solange ein Gerät verbunden ist, bleibt es an. Details in [firmware/README.md](../firmware/README.md).
 2. Mit dem Handy verbinden und im Browser **http://192.168.4.1** öffnen.
 3. ⚠️ **Standardpasswörter sofort ändern!** Sie stehen öffentlich im Code. Wer im WLAN des Geräts ist, kann die Standheizung schalten.
 
@@ -43,4 +43,4 @@ Die Seite liegt lesbar in `firmware/web/index.html` und ist gzip-komprimiert in 
 
 ## 7. Spätere Updates ohne USB
 - **Sketch → Kompilierte Binärdatei exportieren.** Die `.bin`-Datei (im Sketch-Ordner unter `build/…`) über die Weboberfläche hochladen.
-- Vorher das Auto aufschließen, damit der Bus wach ist und das WLAN an ist. Für längere Arbeiten in der Weboberfläche „WLAN 30 min an lassen“ drücken.
+- Das WLAN ist nur in den ersten 5 Minuten nach dem Einstecken an. Zum Updaten das Gerät kurz aus- und wieder einstecken. Für längere Arbeiten in der Weboberfläche „WLAN 30 min an lassen“ drücken.
