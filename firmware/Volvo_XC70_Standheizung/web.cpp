@@ -68,11 +68,12 @@ static void handleStatus(AsyncWebServerRequest *r) {
     else if (heat470(hi.st470) == 0x09) { heat = L("startet", "starting"); cls = "on"; }
     else if (is470Running(hi.st470)) { heat = L("laeuft", "running"); cls = "on"; }
     else { heat = "?"; cls = "unk"; }
+  } else if (hi.st470Ms && now - hi.st470Ms < STAT470_VALID_MS && !(hi.lastCmd && now - hi.lastCmdMs < HEATER_OWN_CMD_MS)) {
+    // Bus asleep: the heater keeps running without the bus, so show the last reported state
+    if (is470Running(hi.st470)) { heat = L("laeuft (zuletzt gemeldet)", "running (last reported)"); cls = "on"; }
+    else { heat = L("aus (zuletzt gemeldet)", "off (last reported)"); cls = "off"; }
   } else if (guess) { heat = L("laeuft (vermutet)", "running (assumed)"); cls = "on"; }
-  else if (!hi.busAwake && hi.st470Ms) {
-    // bus asleep: a running heater would keep it awake -> off
-    heat = L("aus (Bus schlaeft)", "off (bus asleep)"); cls = "off";
-  } else { heat = L("unbekannt", "unknown"); cls = "unk"; }
+  else { heat = L("unbekannt", "unknown"); cls = "unk"; }
 
   long limLeft = -1;
   if (hi.ownRun && settings.maxRunMin) {

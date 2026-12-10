@@ -1,6 +1,6 @@
 #pragma once
 // Volvo XC70 parking heater switch: stays in the car permanently, sleeps while the bus is idle.
-#define FW_VERSION "1.1.0"   // <- version number (also update the header of the .ino)
+#define FW_VERSION "1.1.1"   // <- version number (also update the header of the .ino)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -35,6 +35,9 @@
 #define START_RETRIES          2
 #define BLINK_WAKE_SETTLE_MS   300
 #define HEATER_OWN_CMD_MS      180000UL  // 3 min: our own last command wins over 470
+// The bus also sleeps while the heater is running (observed: 470 = 0A, bus asleep). So the last 470
+// received before the bus fell asleep stays valid for this long.
+#define STAT470_VALID_MS       (6UL * 3600UL * 1000UL)
 #define LAMP_DOUBLE_MS         3000      // lamp button 2x within 3 s = toggle
 #define FEEDBACK_START_MS      20000     // how long to wait for 470 = 9/A/D
 #define FEEDBACK_STOP_MS       180000UL  // stop: the after-run can take a while

@@ -1,5 +1,5 @@
 // ============================================================
-//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.0
+//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.1
 //  (the version number lives in config.h: FW_VERSION; it is printed on the
 //   serial port at start-up and shown at the top of the web page)
 // ============================================================

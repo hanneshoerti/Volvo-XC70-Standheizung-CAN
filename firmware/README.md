@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 parking heater (v1.1.0)
+# Firmware: Volvo XC70 parking heater (v1.1.1)
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-> ⚠️ **Status v1.1.0: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+> ⚠️ **Status v1.1.1: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## Operation
 | Action | Result |
@@ -69,7 +69,7 @@ Then tick "voltage measurement is wired" in the web interface, measure at the ba
 - **Stop** when the heater is running and the voltage stays below 11.3 V for 60 s. The first 2 min after a start of its own (glow plug) are ignored.
 
 ## Run-time limit
-Starts of its own (key fob/web) that the heater has confirmed via 470 are stopped after **40 min** (adjustable, 0 = off). Starts by the car's built-in timer are not affected. If 470 reports "off" earlier, monitoring ends.
+Starts of its own (key fob/web) that the heater has confirmed via 470 are stopped after **40 min** (adjustable, 0 = off). Starts by the car's built-in timer are not affected. If the heater switches itself off after the start (470 goes from "running" to "off"), monitoring ends immediately and the log shows "heater switched itself off".
 
 ## Hardware notes
 - **Electrolytic capacitor** 470–1000 µF (16 V) + 100 nF directly at 5 V/GND of the D1 Mini. Switching Wi-Fi on causes current peaks, otherwise brownout resets occur (shown in the web interface under "last reset").

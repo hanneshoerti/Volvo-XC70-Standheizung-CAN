@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 Standheizung (v1.1.0)
+# Firmware: Volvo XC70 Standheizung (v1.1.1)
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.1.0: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.1.1: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -84,7 +84,7 @@ unter „Kalibrieren“ eintragen.
 
 ## Laufzeitbegrenzung
 Eigene Starts (Schlüssel/Web), die die Heizung über 470 bestätigt hat, werden nach **40 min** (einstellbar, 0 = aus) gestoppt. Starts über den Timer im Auto
-bleiben unberührt. Meldet 470 vorher „aus“, endet die Überwachung.
+bleiben unberührt. Schaltet sich die Heizung nach dem Start selbst ab (470 von „läuft“ auf „aus“), endet die Überwachung sofort und im Log steht „Heizung hat sich selbst abgeschaltet“.
 
 ## Hardware-Hinweise
 - **Elko** 470–1000 µF (16 V) + 100 nF direkt an 5 V/GND des D1 Mini. Beim Einschalten des WLANs gibt es Stromspitzen,

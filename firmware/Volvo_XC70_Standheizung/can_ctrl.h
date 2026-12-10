@@ -10,6 +10,7 @@ struct HeaterInfo {
   uint32_t lastCmdMs = 0;
   bool     ownRun = false;    // we started it and it is running (for the run-time limit)
   uint32_t ownRunStartMs = 0;
+  bool     seenRun = false;    // heater reported starting/running since our last start
   bool     busAwake = false;
   uint32_t busWakeMs = 0;     // when the bus last woke up
   uint32_t lastRxMs = 0;

@@ -156,6 +156,7 @@ bool heaterRunningGuess(const char **why) {
   // Shortly after our own command, the command wins (470 takes a while, or still shows "running" during the after-run)
   if (hi.lastCmd && now - hi.lastCmdMs < HEATER_OWN_CMD_MS) { r = hi.lastCmd == 1; w = L("eigener letzter Befehl", "own last command"); }
   else if (hi.st470Ms && now - hi.st470Ms < 10000) { r = is470Running(hi.st470); w = L("Status 470", "status 470"); }
+  else if (hi.st470Ms && now - hi.st470Ms < STAT470_VALID_MS) { r = is470Running(hi.st470); w = L("letzter Status 470", "last status 470"); }
   else { r = false; w = L("Status unbekannt", "status unknown"); }
   if (why) *why = w;
   return r;
@@ -200,6 +201,17 @@ static void onFrame(const twai_message_t &m) {
       if (hi.st470 == 0xFF || heat470(v) != heat470(hi.st470))
         evlog(L("Heizung meldet 470 = %02X (%s)", "Heater reports 470 = %02X (%s)"), v, is470Off(v) ? L("aus", "off") : heat470(v) == 0x09 ? L("startet", "starting") : is470Running(v) ? L("laeuft", "running") : "?");
       hi.st470 = v; hi.st470Ms = now;
+      if (hi.lastCmd == 1 && is470Running(v)) hi.seenRun = true;
+      // The heater switched itself off after our start (aborted, its own run time, fault, ...):
+      // end our run immediately, otherwise the run-time limit would later send a pointless stop and
+      // the toggle logic would still assume "running".
+      if (is470Off(v) && hi.lastCmd == 1 && hi.seenRun) {
+        evlog(L("Heizung hat sich selbst abgeschaltet (470=%02X, nach %lu s)", "Heater switched itself off (470=%02X, after %lu s)"),
+              v, (unsigned long)((now - hi.lastCmdMs) / 1000));
+        snprintf(hi.result, sizeof(hi.result), L("Heizung selbst aus nach %lu s", "Heater off by itself after %lu s"),
+                 (unsigned long)((now - hi.lastCmdMs) / 1000));
+        hi.ownRun = false; hi.lastCmd = 0; hi.seenRun = false;
+      }
       // our own run has ended (heater switched off by itself, car timer, ...)
       if (is470Off(v) && hi.ownRun && now - hi.lastCmdMs > HEATER_OWN_CMD_MS) hi.ownRun = false;
       break;
@@ -227,7 +239,7 @@ static void heaterTick() {
     uint8_t src = heaterReqSrc;
     uint32_t now = millis();
     heaterCode = req == 1 ? 0x03 : 0x02;
-    hi.lastCmd = req; hi.lastCmdMs = now;
+    hi.lastCmd = req; hi.lastCmdMs = now; hi.seenRun = false;
     if (req == 1) { hi.ownRun = true; hi.ownRunStartMs = now; } else hi.ownRun = false;
     heaterLeft = HEATER_REPEAT;
     heaterNext = now;
