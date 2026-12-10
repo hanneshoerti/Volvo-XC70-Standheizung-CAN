@@ -1,6 +1,6 @@
 #pragma once
 // XC70 Standheizungs-Schalter: dauerhaft im Auto, schlaeft bei ruhendem Bus.
-#define FW_VERSION "1.0.7"
+#define FW_VERSION "1.0.8"   // <- Versionsnummer (auch oben im Kopf der .ino anpassen)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX

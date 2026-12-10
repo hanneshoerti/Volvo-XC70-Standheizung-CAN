@@ -51,6 +51,7 @@ small{color:#888}.warn{color:#f66}
 <button type="submit">Speichern</button> <span id="setMsg"></span>
 </form></div>
 <div class="card"><h2>Firmware-Update</h2>
+<div>Installiert: <b id="fw2">-</b></div>
 <input type="file" id="fwfile" accept=".bin"> <button onclick="upload()">Hochladen</button>
 <div id="upMsg"></div>
 <button onclick="if(confirm('Neu starten?'))post('/api/reboot')">Neustart</button>
@@ -61,7 +62,7 @@ const fmt=s=>s<0?'-':s<120?s+' s':s<7200?Math.round(s/60)+' min':(s/3600).toFixe
 function post(u,body){return fetch(u,{method:'POST',body:body}).then(r=>r.json()).then(j=>{$('msg').textContent=j.msg||'';return j}).catch(e=>{$('msg').textContent='Keine Verbindung'})}
 function heater(on){post('/api/heater?on='+on)}
 function load(){fetch('/api/status').then(r=>r.json()).then(s=>{
- $('fw').textContent='v'+s.fw;
+ $('fw').textContent='v'+s.fw;$('fw2').textContent='v'+s.fw;document.title='XC70 Standheizung v'+s.fw;
  const h=$('heat');h.textContent=s.heat;h.className='big '+(s.heatCls);
  $('heatInfo').textContent=(s.st470>=0?'470 Byte 7 = '+s.st470.toString(16).toUpperCase().padStart(2,'0')+', vor '+fmt(s.st470Age):'Noch kein Status vom Auto')+' · Schalter denkt: '+(s.guess?'laeuft':'aus')+' ('+s.why+')';
  $('res').textContent=s.result+(s.cmdAgo>=0?' · vor '+fmt(s.cmdAgo):'');

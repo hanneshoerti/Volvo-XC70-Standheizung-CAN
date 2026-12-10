@@ -1,11 +1,20 @@
-// XC70 Standheizungs-Schalter (Volvo XC70 2008, MS-CAN 125 kbit/s)
+// ============================================================
+//  Volvo XC70 Standheizung  -  Firmware Version 1.0.8
+//  (die Versionsnummer steht in config.h: FW_VERSION; sie wird beim
+//   Start seriell ausgegeben und oben auf der Webseite angezeigt)
+// ============================================================
+// Volvo XC70 2008, MS-CAN 125 kbit/s
 // ESP32 D1 Mini + SN65HVD230 an OBD Pin 3/11, Dauerplus Pin 16 ueber Step-Down.
 //
 // - 2x Lampentaste am Schluessel in 3 s: Heizung an/aus, Quittung per Spiegelblinker
 //   (4x kurz = Start, 2x lang = Stopp, 6x ganz kurz = abgelehnt, Batterie zu schwach)
 // - Leichtschlaf, solange der Bus schlaeft; jedes dominante Bit an CRX weckt in ca. 1 ms
-// - WLAN nur zeitweise (nach Einstecken, bei Busaktivitaet + Nachlauf, Knopf "30 min")
-// - Laufzeitbegrenzung fuer eigene Starts, Unterspannungsschutz (optional, ADC an GPIO36)
+// - WLAN nur nach dem Einstecken/Neustart fuer 5 min. Bleibt an, solange ein Geraet
+//   verbunden ist oder die Seite benutzt wird; danach aus bis zum naechsten Einstecken.
+//   Auf der Seite verlaengert der Knopf "WLAN 30 min an lassen" das WLAN (z. B. fuers Update).
+//   Optional (Einstellung, Standard aus): WLAN auch bei Busaktivitaet + Nachlauf.
+// - CPU 80 MHz ohne WLAN, 160 MHz mit WLAN
+// - Laufzeitbegrenzung fuer eigene, bestaetigte Starts; Unterspannungsschutz (optional, ADC an GPIO36)
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_system.h>
@@ -153,7 +162,7 @@ void setup() {
     esp_phy_erase_cal_data_in_nvs();
   }
   settingsLoad();
-  evlog("XC70 Standheizung %s startet (Grund: %s)", FW_VERSION, resetReason);
+  evlog("Volvo XC70 Standheizung v%s startet (Grund: %s)", FW_VERSION, resetReason);
   powerBegin();
   canBegin();
   wifiKeep(WIFI_BOOT_MIN * 60000UL);
