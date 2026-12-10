@@ -112,11 +112,23 @@ static bool tx(const twai_message_t &m, uint32_t waitMs) {
   return ok;
 }
 
-static twai_message_t makeHeaterFrame(uint8_t code) {
+// 0B0 wird bei wachem Auto auch vom Kombiinstrument (DIM) zyklisch gesendet (Byte 3 = 00, Byte 8 wechselt 00/20).
+// Gleiche ID gleichzeitig von zwei Sendern = Bitfehler; mit automatischer Wiederholung kollidieren beide immer
+// wieder -> BUS-OFF (so im Log nach dem Schluessel-Start). Darum: Vorlage und Lebenszeichen vom DIM uebernehmen,
+// direkt nach einem DIM-Frame senden und ohne automatische Wiederholung (single shot).
+static uint8_t tmpl0B0[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00};
+static uint32_t rx0B0Ms = 0, rx0B0Seq = 0, used0B0Seq = 0;
+static uint8_t busOffs = 0;
+
+static bool dimActive() { return rx0B0Ms && millis() - rx0B0Ms < 200; }
+
+static twai_message_t makeHeaterFrame(uint8_t code, bool singleShot) {
   twai_message_t o = {};
   o.identifier = ID_HEATER_CMD; o.data_length_code = 8;
-  const uint8_t d[8] = {0x00, 0x00, code, 0x00, 0x00, 0x00, 0x02, 0x00};
-  memcpy(o.data, d, 8);
+  memcpy(o.data, tmpl0B0, 8);
+  o.data[2] = code;
+  o.data[7] = tmpl0B0[7] ^ 0x20;   // naechstes Lebenszeichen nach dem letzten DIM-Frame
+  o.ss = singleShot ? 1 : 0;
   return o;
 }
 
@@ -126,6 +138,7 @@ static twai_message_t make06C(uint8_t b4) {
   memcpy(o.data, tmpl06C, 8);
   o.data[3] = b4;
   o.data[7] = (blinkAlive ^= 0x20);
+  o.ss = 1;   // keine automatische Wiederholung: kollidiert nicht dauerhaft mit dem 06C des CEM
   return o;
 }
 
@@ -191,6 +204,10 @@ static void onFrame(const twai_message_t &m) {
       if (is470Off(v) && hi.ownRun && now - hi.lastCmdMs > HEATER_OWN_CMD_MS) hi.ownRun = false;
       break;
     }
+    case ID_HEATER_CMD:
+      memcpy(tmpl0B0, m.data, 8); tmpl0B0[2] = 0x00;
+      rx0B0Ms = now; rx0B0Seq++;
+      break;
     case ID_BLINK:
       // Vorlage nur aus fremden Frames (eigene sehen wir nicht), Byte 4 auf Ruhewert
       memcpy(tmpl06C, m.data, 8); tmpl06C[3] = 0x08;
@@ -217,14 +234,14 @@ static void heaterTick() {
     watchUntil = 0;
     retriesLeft = req == 1 ? START_RETRIES : 0;
     retryAt = 0;
-    heaterReadyWait = true; readyWaitSince = now;
+    heaterReadyWait = true; readyWaitSince = now; busOffs = 0;
     snprintf(hi.result, sizeof(hi.result), "%s gesendet (%s)", req == 1 ? "Start" : "Stopp", srcName(src));
     evlog("HEIZUNG %s (Quelle: %s)", req == 1 ? "START" : "STOPP", srcName(src));
     ensureNormal();
     if (!hi.busAwake) {
       // Bus schlaeft: erster Frame weckt die Steuergeraete (Controller wiederholt ihn bis zur Quittung)
       evlog("Bus schlaeft - wecke ihn");
-      tx(makeHeaterFrame(heaterCode), 20);
+      tx(makeHeaterFrame(heaterCode, false), 20);
       heaterWakeUntil = now + BUS_WAKE_TIMEOUT_MS;
     }
   }
@@ -241,7 +258,9 @@ static void heaterTick() {
     uint32_t now = millis(), awake = now - hi.busWakeMs;
     bool seen470 = hi.st470Ms && (int32_t)(hi.st470Ms - hi.busWakeMs) >= 0;
     bool ready = awake >= HEATER_READY_MIN_MS && seen470 && now - hi.st470Ms < 2000;
-    if (ready || awake >= HEATER_READY_MAX_MS) {
+    // Erst nach dem Blinken senden: 06C und 0B0 gleichzeitig haben im Test den Bus ueberlastet (BUS-OFF)
+    bool blinkHold = canBlinking() && now - readyWaitSince < 10000;
+    if (!blinkHold && (ready || awake >= HEATER_READY_MAX_MS)) {
       heaterReadyWait = false;
       if (now - readyWaitSince > 100)   // nur loggen, wenn wirklich gewartet wurde
         evlog("Heizung bereit nach %lu ms Buswachzeit%s", (unsigned long)awake, seen470 ? "" : " (keine 470 gesehen)");
@@ -249,11 +268,13 @@ static void heaterTick() {
       if ((int32_t)(t - heaterNext) > 0) heaterNext = t;
     }
   }
-  if (!heaterWakeUntil && !heaterReadyWait && heaterLeft > 0 && after(heaterNext)) {
+  if (!heaterWakeUntil && !heaterReadyWait && heaterLeft > 0 && after(heaterNext)
+      && (!dimActive() || (rx0B0Seq != used0B0Seq && millis() - rx0B0Ms < 15))) {
+    used0B0Seq = rx0B0Seq;   // DIM sendet 0B0: genau einmal direkt nach jedem DIM-Frame senden
     if (heaterLeft == HEATER_REPEAT && retriesLeft == START_RETRIES && heaterCode == 0x03)
       evlog("Start-Paket 1 (470=%02X, Bus %lu ms wach)", hi.st470, (unsigned long)(millis() - hi.busWakeMs));
-    tx(makeHeaterFrame(heaterCode), 20);
-    heaterNext += HEATER_INTERVAL_MS;
+    tx(makeHeaterFrame(heaterCode, true), 20);
+    heaterNext = millis() + (dimActive() ? 20 : HEATER_INTERVAL_MS);
     if (--heaterLeft == 0) {
       watchStart = heaterCode == 0x03;
       watchUntil = millis() + (watchStart ? FEEDBACK_START_MS : FEEDBACK_STOP_MS);
@@ -266,7 +287,7 @@ static void heaterTick() {
     evlog("Start-Paket %d (470=%02X, Bus %lu ms wach)", START_RETRIES - retriesLeft + 1, hi.st470, (unsigned long)(millis() - hi.busWakeMs));
     heaterLeft = HEATER_REPEAT; heaterNext = millis();
     ensureNormal();
-    if (!hi.busAwake) { tx(makeHeaterFrame(heaterCode), 20); heaterWakeUntil = millis() + BUS_WAKE_TIMEOUT_MS; }
+    if (!hi.busAwake) { tx(makeHeaterFrame(heaterCode, false), 20); heaterWakeUntil = millis() + BUS_WAKE_TIMEOUT_MS; }
   }
   if (watchUntil) {
     bool ok = watchStart ? is470Running(hi.st470) : is470Off(hi.st470);
@@ -291,6 +312,7 @@ static void heaterTick() {
 static void blinkTick() {
   if (blinkReq) {
     int n = blinkReq; blinkReq = 0;
+    busOffs = 0;
     ensureNormal();
     blinkOnMs = blinkReqOn; blinkOffMs = blinkReqOff;
     if (n > 0) { blinkPhases = n * 2; blinkOn = true; } else { blinkPhases = 0; blinkOn = false; }
@@ -299,7 +321,7 @@ static void blinkTick() {
     blinkGuard = BLINK_GUARD_MAGIC;
     if (!hi.busAwake && n > 0) {
       // erst wecken (Ruhewert 08 schaltet nichts ein), sonst gehen Frames verloren
-      tx(make06C(0x08), 20);
+      { twai_message_t w = make06C(0x08); w.ss = 0; tx(w, 20); }   // Weck-Frame muss wiederholt werden duerfen
       blinkWakeUntil = millis() + BUS_WAKE_TIMEOUT_MS;
     } else {
       blinkWakeUntil = 0;
@@ -368,11 +390,19 @@ void canLoop() {
     lastStatusCheck = now;
     twai_status_info_t s;
     if (installed && twai_get_status_info(&s) == ESP_OK && s.state == TWAI_STATE_BUS_OFF) {
-      evlog("CAN: BUS-OFF - Neustart im Listen-Only-Modus");
-      heaterLeft = 0; heaterWakeUntil = 0; heaterReadyWait = false; retryAt = 0; blinkPhases = 0;   // Aus-Sequenz (blinkTail) bleibt bestehen
-      autoNormal = false;
-      startDriver(false);
-      if (blinkTail > 0) { ensureNormal(); }
+      bool active = heaterLeft > 0 || heaterWakeUntil || heaterReadyWait || retryAt || canBlinking();
+      busOffs++;
+      if (active && busOffs <= 3) {
+        // Sequenz laeuft noch: Controller neu starten und weitermachen
+        evlog("CAN: BUS-OFF (%u) - Neustart, Sequenz laeuft weiter", busOffs);
+        startDriver(true); autoNormal = true;
+      } else {
+        evlog("CAN: BUS-OFF - Abbruch, Neustart im Listen-Only-Modus");
+        heaterLeft = 0; heaterWakeUntil = 0; heaterReadyWait = false; retryAt = 0; blinkPhases = 0;   // Aus-Sequenz (blinkTail) bleibt bestehen
+        autoNormal = false;
+        startDriver(false);
+        if (blinkTail > 0) { ensureNormal(); }
+      }
     }
   }
 }
