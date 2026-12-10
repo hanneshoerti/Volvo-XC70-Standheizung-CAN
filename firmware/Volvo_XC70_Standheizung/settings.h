@@ -3,15 +3,19 @@
 
 struct Settings {
   String apSsid, apPass;
-  String staSsid, staPass;     // optional: Heim-WLAN / Handy-Hotspot
-  bool lampTrigger;            // 2x Lampentaste schaltet die Heizung
-  uint16_t maxRunMin;          // eigene Laufzeitbegrenzung (0 = aus)
-  uint16_t wifiBusMin;         // WLAN bei Busaktivitaet + Nachlauf (0 = nur nach Einstecken/Wartung)
-  bool vbatEnabled;            // Spannungsmessung verdrahtet?
-  float vbatCal;               // Korrekturfaktor
+  String staSsid, staPass;     // optional: home Wi-Fi / phone hotspot
+  bool lampTrigger;            // lamp button 2x toggles the heater
+  uint16_t maxRunMin;          // run-time limit for our own starts (0 = off)
+  uint16_t wifiBusMin;         // Wi-Fi on bus activity + after-run (0 = only after plugging in / button)
+  bool vbatEnabled;            // voltage measurement wired?
+  float vbatCal;               // correction factor
   float vMinStart, vMinRun;
+  uint8_t lang;                // 0 = German, 1 = English, 255 = not set
 };
 
 extern Settings settings;
 void settingsLoad();
 void settingsSave();
+
+// Text in the selected language (event log, status texts). Unset -> German.
+#define L(de, en) (settings.lang == 1 ? (en) : (de))

@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 parking heater (v1.0.11)
+# Firmware: Volvo XC70 parking heater (v1.1.0)
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-> ⚠️ **Status v1.0.11: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+> ⚠️ **Status v1.1.0: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## Operation
 | Action | Result |
@@ -23,6 +23,8 @@ After every blink sequence the indicators receive 15× 88 + 5× 08. If the ESP r
 Wi-Fi **XC70-Heizung**, default password `volvoxc70` (**please change!**), browser **http://192.168.4.1**
 - Heater status (470), start/stop, last result, remaining run time, battery voltage, event list
 - Settings, firmware update (upload .bin), reboot, "keep Wi-Fi on for 30 min" button
+
+German and English: **DE/EN** switch in the top right corner (remembered in the browser, defaults to the browser language). Events and status texts come from the ESP and switch too.
 
 ## When is Wi-Fi on?
 Wi-Fi draws about 80–120 mA, which does not suit permanent operation. Therefore (from v1.0.7):

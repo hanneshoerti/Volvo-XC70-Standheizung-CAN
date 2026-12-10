@@ -1,6 +1,8 @@
-// Kleine Weboberflaeche: Status, Start/Stopp, Einstellungen, Firmware-Update.
-// Asynchroner Webserver (ESP32Async, wie im Sniffer): Anfragen laufen in einem eigenen Task,
-// ein langsamer oder haengender Browser blockiert weder andere Anfragen noch den CAN-Teil.
+// Small web UI: status, start/stop, settings, firmware update. German/English.
+// Asynchronous web server (ESP32Async, as in the sniffer): requests run in their own task,
+// a slow or hanging browser blocks neither other requests nor the CAN part.
+// Texts generated here (status, messages, event log) follow settings.lang; the static page
+// translates itself in the browser.
 #include "web.h"
 #include "config.h"
 #include "settings.h"
@@ -29,14 +31,14 @@ static void otaFail(const char *step) {
   otaErr = b;
   otaOk = false;
   if (Update.isRunning()) Update.abort();
-  evlog("OTA-Fehler bei %s", b);
+  evlog(L("OTA-Fehler bei %s", "OTA error at %s"), b);
 }
 
 static void sendText(AsyncWebServerRequest *r, int code, const char *type, const String &body) {
-  touched = true;   // jede Anfrage haelt das WLAN an
+  touched = true;   // every request keeps Wi-Fi on
   AsyncWebServerResponse *res = r->beginResponse(code, type, body);
   res->addHeader("Cache-Control", "no-store");
-  res->addHeader("Connection", "close");   // keine Keep-Alive-Leichen nach einem Neustart
+  res->addHeader("Connection", "close");   // no dead keep-alive connections after a reboot
   r->send(res);
 }
 static void sendJson(AsyncWebServerRequest *r, const String &s) { sendText(r, 200, "application/json", s); }
@@ -62,15 +64,15 @@ static void handleStatus(AsyncWebServerRequest *r) {
   bool fresh = hi.st470Ms && now - hi.st470Ms < 10000;
   const char *heat, *cls;
   if (fresh) {
-    if (is470Off(hi.st470)) { heat = "aus"; cls = "off"; }
-    else if (heat470(hi.st470) == 0x09) { heat = "startet"; cls = "on"; }
-    else if (is470Running(hi.st470)) { heat = "laeuft"; cls = "on"; }
+    if (is470Off(hi.st470)) { heat = L("aus", "off"); cls = "off"; }
+    else if (heat470(hi.st470) == 0x09) { heat = L("startet", "starting"); cls = "on"; }
+    else if (is470Running(hi.st470)) { heat = L("laeuft", "running"); cls = "on"; }
     else { heat = "?"; cls = "unk"; }
-  } else if (guess) { heat = "laeuft (vermutet)"; cls = "on"; }
+  } else if (guess) { heat = L("laeuft (vermutet)", "running (assumed)"); cls = "on"; }
   else if (!hi.busAwake && hi.st470Ms) {
-    // Bus schlaeft: eine laufende Heizung wuerde ihn wach halten -> aus
-    heat = "aus (Bus schlaeft)"; cls = "off";
-  } else { heat = "unbekannt"; cls = "unk"; }
+    // bus asleep: a running heater would keep it awake -> off
+    heat = L("aus (Bus schlaeft)", "off (bus asleep)"); cls = "off";
+  } else { heat = L("unbekannt", "unknown"); cls = "unk"; }
 
   long limLeft = -1;
   if (hi.ownRun && settings.maxRunMin) {
@@ -105,6 +107,7 @@ static void handleStatus(AsyncWebServerRequest *r) {
   o += ",\"sleeps\":"; o += appSleepCount();
   o += ",\"sleepPct\":"; o += appSleepPercent();
   o += ",\"reset\":"; jsonStr(o, appResetReason());
+  o += ",\"lang\":"; o += (int)settings.lang;
   o += ",\"log\":[";
   evlogLock();
   uint32_t ms; const char *msg;
@@ -128,6 +131,7 @@ static void handleGetSettings(AsyncWebServerRequest *r) {
   o += ",\"vRef\":\"\"";
   o += ",\"apSsid\":"; jsonStr(o, settings.apSsid.c_str());
   o += ",\"staSsid\":"; jsonStr(o, settings.staSsid.c_str());
+  o += ",\"lang\":"; o += (int)settings.lang;
   o += "}";
   sendJson(r, o);
 }
@@ -140,9 +144,10 @@ static void handlePostSettings(AsyncWebServerRequest *r) {
     if (!has(k)) return;
     String v = arg(k);
     v.trim();
-    if (!allowEmpty && v.isEmpty()) return;   // leeres Passwortfeld = unveraendert
+    if (!allowEmpty && v.isEmpty()) return;   // empty password field = unchanged
     if (v != dst) { dst = v; wifiChanged = true; }
   };
+  if (has("lang")) { int l = arg("lang").toInt(); if (l == 0 || l == 1) settings.lang = (uint8_t)l; }
   if (has("lamp")) settings.lampTrigger = arg("lamp") == "1";
   if (has("vbatEn")) settings.vbatEnabled = arg("vbatEn") == "1";
   if (has("maxRun")) settings.maxRunMin = constrain(arg("maxRun").toInt(), 0, 180);
@@ -153,7 +158,7 @@ static void handlePostSettings(AsyncWebServerRequest *r) {
     float ref = arg("vRef").toFloat(), raw = powerVbatUncal();
     if (ref > 8.0f && ref < 16.0f && raw > 5.0f) {
       float cal = ref / raw;
-      if (cal > 0.5f && cal < 1.5f) { settings.vbatCal = cal; evlog("Spannung kalibriert: Faktor %.3f", cal); }
+      if (cal > 0.5f && cal < 1.5f) { settings.vbatCal = cal; evlog(L("Spannung kalibriert: Faktor %.3f", "Voltage calibrated: factor %.3f"), cal); }
     }
   }
   str("apSsid", settings.apSsid, false);
@@ -163,7 +168,7 @@ static void handlePostSettings(AsyncWebServerRequest *r) {
   str("staSsid", settings.staSsid, true);
   str("staPass", settings.staPass, false);
   settingsSave();
-  evlog("Einstellungen gespeichert");
+  evlog(L("Einstellungen gespeichert", "Settings saved"));
   sendJson(r, wifiChanged ? "{\"ok\":true,\"reboot\":true}" : "{\"ok\":true}");
 }
 
@@ -171,12 +176,12 @@ static void handleHeater(AsyncWebServerRequest *r) {
   bool on = r->hasParam("on") && r->getParam("on")->value() == "1";
   if (on && !powerStartAllowed()) {
     char b[80];
-    snprintf(b, sizeof(b), "Start abgelehnt: Batterie %.2f V", powerVbat());
+    snprintf(b, sizeof(b), L("Start abgelehnt: Batterie %.2f V", "Start refused: battery %.2f V"), powerVbat());
     evlog("Web: %s", b);
     return sendMsg(r, false, b);
   }
   canHeater(on, SRC_WEB);
-  sendMsg(r, true, on ? "Start gesendet" : "Stopp gesendet");
+  sendMsg(r, true, on ? L("Start gesendet", "Start sent") : L("Stopp gesendet", "Stop sent"));
 }
 
 static void setupRoutes() {
@@ -188,13 +193,13 @@ static void setupRoutes() {
     res->addHeader("Connection", "close");
     r->send(res);
   });
-  // Diagnose ohne JavaScript: http://<ip>/ping
+  // diagnostics without JavaScript: http://<ip>/ping
   server.on("/ping", HTTP_GET, [](AsyncWebServerRequest *r) {
     char b[300];
     snprintf(b, sizeof(b), "pong\nfw=%s\nup=%lus\nheap=%lu min=%lu\nreset=%s\nsta=%s rssi=%d\nbus=%s rx=%lu\nwifiLeft=%lus\n",
              FW_VERSION, (unsigned long)(millis() / 1000), (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap(),
              appResetReason(), WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString().c_str() : "-",
-             WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0, hi.busAwake ? "wach" : "schlaeft",
+             WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0, hi.busAwake ? "awake" : "asleep",
              (unsigned long)hi.rxTotal, (unsigned long)appWifiLeftS());
     sendText(r, 200, "text/plain", b);
   });
@@ -204,14 +209,14 @@ static void setupRoutes() {
   server.on("/api/heater", HTTP_POST, handleHeater);
   server.on("/api/blink", HTTP_POST, [](AsyncWebServerRequest *r) {
     canBlink(BLINK_START_N, BLINK_START_ON, BLINK_START_OFF);
-    sendMsg(r, true, "Blinker-Test gesendet");
+    sendMsg(r, true, L("Blinker-Test gesendet", "Indicator test sent"));
   });
   server.on("/api/wifi", HTTP_POST, [](AsyncWebServerRequest *r) {
     maintReq = true;
-    sendMsg(r, true, "WLAN bleibt 30 min an");
+    sendMsg(r, true, L("WLAN bleibt 30 min an", "Wi-Fi stays on for 30 min"));
   });
   server.on("/api/reboot", HTTP_POST, [](AsyncWebServerRequest *r) {
-    sendMsg(r, true, "Neustart...");
+    sendMsg(r, true, L("Neustart...", "Rebooting..."));
     rebootAt = millis() + 1500; rebootPending = true;
   });
   server.on("/update", HTTP_POST,
@@ -219,8 +224,8 @@ static void setupRoutes() {
       bool ok = otaOk && !Update.hasError();
       if (!ok && Update.isRunning()) Update.abort();
       otaActive = false;
-      String msg = "OK, starte neu";
-      if (!ok) { msg = "Fehler: "; msg += otaErr; }
+      String msg = L("OK, starte neu", "OK, rebooting");
+      if (!ok) { msg = L("Fehler: ", "Error: "); msg += otaErr; }
       sendText(r, ok ? 200 : 500, "text/plain", msg);
       if (ok) { rebootAt = millis() + 1500; rebootPending = true; }
     },
@@ -228,20 +233,20 @@ static void setupRoutes() {
       touched = true;
       otaLastMs = millis();
       if (index == 0) {
-        // Ein abgebrochener frueherer Upload laesst Update "laufend" zurueck, dann scheitert begin()
-        // ohne Fehlertext ("No Error"). Darum immer erst aufraeumen.
-        if (Update.isRunning()) { Update.abort(); evlog("OTA: alten, abgebrochenen Upload verworfen"); }
+        // An aborted earlier upload leaves Update "running", then begin() fails without
+        // an error text ("No Error"). So always clean up first.
+        if (Update.isRunning()) { Update.abort(); evlog(L("OTA: alten, abgebrochenen Upload verworfen", "OTA: discarded old aborted upload")); }
         otaActive = true; otaOk = true; otaErr = "";
-        evlog("Firmware-Upload %s", fn.c_str());
+        evlog(L("Firmware-Upload %s", "Firmware upload %s"), fn.c_str());
         r->onDisconnect([]() {
-          if (otaActive) { otaActive = false; if (Update.isRunning()) Update.abort(); evlog("OTA: Verbindung abgebrochen"); }
+          if (otaActive) { otaActive = false; if (Update.isRunning()) Update.abort(); evlog(L("OTA: Verbindung abgebrochen", "OTA: connection lost")); }
         });
         if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) otaFail("begin");
       }
       if (!otaOk) return;
       if (len && Update.write(data, len) != len) { otaFail("write"); return; }
       if (final) {
-        if (Update.end(true)) evlog("Firmware-Upload fertig (%u Byte)", (unsigned)(index + len));
+        if (Update.end(true)) evlog(L("Firmware-Upload fertig (%u Byte)", "Firmware upload done (%u bytes)"), (unsigned)(index + len));
         else otaFail("end");
       }
     });
@@ -258,20 +263,20 @@ void webStart() {
 }
 
 void webStop() {
-  // Server bleibt gestartet (end()/begin() im Wechsel ist bei AsyncTCP heikel). Ohne WLAN kommt eh nichts an.
+  // The server stays started (alternating end()/begin() is fragile with AsyncTCP). Without Wi-Fi nothing arrives anyway.
 }
 
 void webLoop() {
-  // Upload haengt (keine Daten mehr seit 30 s): abbrechen, sonst blockiert er jeden weiteren Versuch
+  // upload hanging (no data for 30 s): abort, otherwise it blocks every further attempt
   if (otaActive && millis() - otaLastMs > 30000) {
     otaActive = false;
     if (Update.isRunning()) Update.abort();
-    evlog("OTA: Upload haengt seit 30 s - abgebrochen");
+    evlog(L("OTA: Upload haengt seit 30 s - abgebrochen", "OTA: upload stalled for 30 s - aborted"));
   }
-  if (rebootPending && (int32_t)(millis() - rebootAt) >= 0 && !canBusy()) {   // nicht mitten im Blinken neu starten
-    evlog("Neustart");
+  if (rebootPending && (int32_t)(millis() - rebootAt) >= 0 && !canBusy()) {   // do not reboot in the middle of blinking
+    evlog(L("Neustart", "Reboot"));
     Serial.flush();
-    WiFi.disconnect(true);   // Browser/Router sauber abmelden
+    WiFi.disconnect(true);   // cleanly disconnect browser/router
     delay(200);
     ESP.restart();
   }

@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 Standheizung (v1.0.11)
+# Firmware: Volvo XC70 Standheizung (v1.1.0)
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.0.11: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.1.0: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -26,6 +26,8 @@ Die Blinker bekommen nach jedem Blinken 15× 88 + 5× 08. Startet der ESP mitten
 WLAN **XC70-Heizung**, Standardpasswort `volvoxc70` (**bitte ändern!**), Browser **http://192.168.4.1**
 - Heizungsstatus (470), Start/Stopp, letztes Ergebnis, Restzeit der Laufzeitgrenze, Batteriespannung, Ereignisliste
 - Einstellungen, Firmware-Update (.bin hochladen), Neustart, Knopf „WLAN 30 min an lassen“
+
+Deutsch und Englisch: Umschalter **DE/EN** oben rechts (wird im Browser gemerkt, Standard ist die Browsersprache). Ereignisse und Statustexte kommen vom ESP und wechseln mit.
 
 ## Wann ist das WLAN an?
 WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher (ab v1.0.7):

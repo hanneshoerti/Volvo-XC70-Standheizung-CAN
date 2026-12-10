@@ -1,13 +1,13 @@
 #pragma once
 #include <Arduino.h>
-void webStart();     // nach dem Einschalten des WLANs
-void webStop();      // vor dem Ausschalten
+void webStart();     // after Wi-Fi has been switched on
+void webStop();      // before switching it off
 void webLoop();
-bool webBusy();      // Firmware-Upload oder Neustart laeuft
-bool webTouched();   // seit dem letzten Aufruf eine Anfrage gekommen? (haelt das WLAN an)
-bool webMaintRequested();   // Knopf "WLAN 30 min an"
+bool webBusy();      // firmware upload or reboot in progress
+bool webTouched();   // any request since the last call? (keeps Wi-Fi on)
+bool webMaintRequested();   // button "keep Wi-Fi on for 30 min"
 
-// kommen aus Volvo_XC70_Standheizung.ino
+// provided by Volvo_XC70_Standheizung.ino
 uint32_t appWifiLeftS();
 uint32_t appSleepCount();
 uint8_t appSleepPercent();

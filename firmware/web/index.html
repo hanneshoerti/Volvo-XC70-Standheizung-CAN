@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XC70 Standheizung</title>
+<title>XC70</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#eee}
 main{max-width:560px;margin:auto;padding:12px}
-h1{font-size:1.2em;margin:4px 0 12px}h2{font-size:1em;margin:0 0 8px;color:#9cf}
+h1{font-size:1.2em;margin:4px 0 12px;display:flex;align-items:center;gap:8px}h2{font-size:1em;margin:0 0 8px;color:#9cf}
+#lang{margin-left:auto;display:flex;gap:4px}#lang button{padding:4px 8px;margin:0;font-size:.8em;background:#333}#lang button.act{background:#357}
 .card{background:#1d1d1d;border-radius:10px;padding:12px;margin-bottom:12px}
 .big{font-size:1.6em;font-weight:600}.on{color:#f93}.off{color:#8a8}.unk{color:#aaa}
 button{font-size:1em;padding:12px 16px;border:0;border-radius:8px;margin:4px 4px 0 0;color:#fff;background:#444}
@@ -14,75 +15,107 @@ label{display:block;margin:8px 0 2px;color:#aaa}input[type=text],input[type=pass
 #log{font-family:monospace;font-size:.85em;max-height:260px;overflow:auto;white-space:pre-wrap}
 small{color:#888}.warn{color:#f66}
 </style></head><body><main>
-<h1>XC70 Standheizung <small id="fw"></small></h1>
+<h1><span data-t="title"></span> <small id="fw"></small><span id="lang"><button id="lde" onclick="setLang('de')">DE</button><button id="len" onclick="setLang('en')">EN</button></span></h1>
 <div class="card">
- <div>Heizung: <span id="heat" class="big unk">?</span></div>
+ <div><span data-t="heater"></span>: <span id="heat" class="big unk">?</span></div>
  <div><small id="heatInfo"></small></div>
- <div style="margin-top:8px"><button class="start" onclick="heater(1)">Start</button><button class="stop" onclick="heater(0)">Stopp</button></div>
+ <div style="margin-top:8px"><button class="start" onclick="heater(1)" data-t="start"></button><button class="stop" onclick="heater(0)" data-t="stop"></button></div>
  <div id="msg" class="warn"></div>
 </div>
 <div class="card"><h2>Status</h2><table>
-<tr><td>Letzter Befehl</td><td id="res">-</td></tr>
-<tr><td>Laufzeitgrenze</td><td id="lim">-</td></tr>
-<tr><td>Batterie</td><td id="vbat">-</td></tr>
+<tr><td data-t="lastCmd"></td><td id="res">-</td></tr>
+<tr><td data-t="limit"></td><td id="lim">-</td></tr>
+<tr><td data-t="battery"></td><td id="vbat">-</td></tr>
 <tr><td>CAN-Bus</td><td id="bus">-</td></tr>
-<tr><td>WLAN noch</td><td id="wifi">-</td></tr>
-<tr><td>Laufzeit ESP</td><td id="up">-</td></tr>
-<tr><td>Schlaf</td><td id="sleep">-</td></tr>
-<tr><td>Letzter Neustart</td><td id="rst">-</td></tr>
+<tr><td data-t="wifiLeft"></td><td id="wifi">-</td></tr>
+<tr><td data-t="uptime"></td><td id="up">-</td></tr>
+<tr><td data-t="sleep"></td><td id="sleep">-</td></tr>
+<tr><td data-t="lastReset"></td><td id="rst">-</td></tr>
 </table>
-<button onclick="post('/api/wifi')">WLAN 30 min an lassen</button>
-<button onclick="post('/api/blink')">Test: Blinker</button>
+<button onclick="post('/api/wifi')" data-t="wifi30"></button>
+<button onclick="post('/api/blink')" data-t="blinkTest"></button>
 </div>
-<div class="card"><h2>Ereignisse</h2><div id="log"></div></div>
-<div class="card"><h2>Einstellungen</h2>
+<div class="card"><h2 data-t="events"></h2><div id="log"></div></div>
+<div class="card"><h2 data-t="settings"></h2>
 <form id="set" onsubmit="return saveSet()">
-<label><input type="checkbox" name="lamp"> 2x Lampentaste am Schluessel schaltet die Heizung</label>
-<label>Laufzeitbegrenzung fuer eigene Starts (min, 0 = aus)</label><input type="number" name="maxRun" min="0" max="180">
-<label>WLAN bei Busaktivitaet, Nachlauf (min, 0 = aus, empfohlen; WLAN dann nur nach dem Einstecken)</label><input type="number" name="wifiBus" min="0" max="120">
-<label><input type="checkbox" name="vbatEn"> Spannungsmessung ist verdrahtet (GPIO36)</label>
-<label>Mindestspannung fuer Start (V)</label><input type="number" step="0.1" name="vStart">
-<label>Abschalten unter (V, 60 s lang)</label><input type="number" step="0.1" name="vRun">
-<label>Kalibrieren: jetzt gemessene Spannung (V, leer = unveraendert)</label><input type="number" step="0.01" name="vRef">
-<label>WLAN-Name (Access Point)</label><input type="text" name="apSsid">
-<label>WLAN-Passwort (min. 8 Zeichen, leer = unveraendert)</label><input type="password" name="apPass">
-<label>Optional: Heim-WLAN / Hotspot</label><input type="text" name="staSsid">
-<label>Passwort Heim-WLAN (leer = unveraendert)</label><input type="password" name="staPass">
-<button type="submit">Speichern</button> <span id="setMsg"></span>
+<label><input type="checkbox" name="lamp"> <span data-t="sLamp"></span></label>
+<label data-t="sMaxRun"></label><input type="number" name="maxRun" min="0" max="180">
+<label data-t="sWifiBus"></label><input type="number" name="wifiBus" min="0" max="120">
+<label><input type="checkbox" name="vbatEn"> <span data-t="sVbatEn"></span></label>
+<label data-t="sVStart"></label><input type="number" step="0.1" name="vStart">
+<label data-t="sVRun"></label><input type="number" step="0.1" name="vRun">
+<label data-t="sVRef"></label><input type="number" step="0.01" name="vRef">
+<label data-t="sApSsid"></label><input type="text" name="apSsid">
+<label data-t="sApPass"></label><input type="password" name="apPass">
+<label data-t="sStaSsid"></label><input type="text" name="staSsid">
+<label data-t="sStaPass"></label><input type="password" name="staPass">
+<button type="submit" data-t="save"></button> <span id="setMsg"></span>
 </form></div>
-<div class="card"><h2>Firmware-Update</h2>
-<div>Installiert: <b id="fw2">-</b></div>
-<input type="file" id="fwfile" accept=".bin"> <button onclick="upload()">Hochladen</button>
+<div class="card"><h2 data-t="fwUpdate"></h2>
+<div><span data-t="installed"></span>: <b id="fw2">-</b></div>
+<input type="file" id="fwfile" accept=".bin"> <button onclick="upload()" data-t="upload"></button>
 <div id="upMsg"></div>
-<button onclick="if(confirm('Neu starten?'))post('/api/reboot')">Neustart</button>
+<button onclick="if(confirm(t('rebootQ')))post('/api/reboot')" data-t="reboot"></button>
 </div>
 </main><script>
+const T={
+de:{title:'XC70 Standheizung',heater:'Heizung',start:'Start',stop:'Stopp',lastCmd:'Letzter Befehl',limit:'Laufzeitgrenze',battery:'Batterie',
+ wifiLeft:'WLAN noch',uptime:'Laufzeit ESP',sleep:'Schlaf',lastReset:'Letzter Neustart',wifi30:'WLAN 30 min an lassen',blinkTest:'Test: Blinker',
+ events:'Ereignisse',settings:'Einstellungen',sLamp:'2× Lampentaste am Schlüssel schaltet die Heizung',
+ sMaxRun:'Laufzeitbegrenzung für eigene Starts (min, 0 = aus)',sWifiBus:'WLAN bei Busaktivität, Nachlauf (min, 0 = aus, empfohlen; WLAN dann nur nach dem Einstecken)',
+ sVbatEn:'Spannungsmessung ist verdrahtet (GPIO36)',sVStart:'Mindestspannung für Start (V)',sVRun:'Abschalten unter (V, 60 s lang)',
+ sVRef:'Kalibrieren: jetzt gemessene Spannung (V, leer = unverändert)',sApSsid:'WLAN-Name (Access Point)',sApPass:'WLAN-Passwort (min. 8 Zeichen, leer = unverändert)',
+ sStaSsid:'Optional: Heim-WLAN / Hotspot',sStaPass:'Passwort Heim-WLAN (leer = unverändert)',save:'Speichern',fwUpdate:'Firmware-Update',installed:'Installiert',
+ upload:'Hochladen',reboot:'Neustart',rebootQ:'Neu starten?',noConn:'Keine Verbindung',ago:'vor ',noStatus:'Noch kein Status vom Auto',thinks:'Schalter denkt',
+ running:'läuft',off:'aus',stopsIn:'stoppt in ',notActive:'nicht aktiv',notMeasured:'nicht gemessen',tooLow:'zu niedrig für Start',awake:'wach',asleep:'schläft',
+ canErr:'CAN-Fehler!',failed:'fehlgeschl.',home:'Heim-WLAN',slept:'x geschlafen, ',ofTime:' % der Zeit',saved:'gespeichert',savedReboot:' - WLAN-Änderung gilt nach Neustart',
+ err:'Fehler',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen'},
+en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCmd:'Last command',limit:'Run-time limit',battery:'Battery',
+ wifiLeft:'Wi-Fi left',uptime:'ESP uptime',sleep:'Sleep',lastReset:'Last reboot',wifi30:'Keep Wi-Fi on for 30 min',blinkTest:'Test: indicators',
+ events:'Events',settings:'Settings',sLamp:'Lamp button 2× on the key fob toggles the heater',
+ sMaxRun:'Run-time limit for own starts (min, 0 = off)',sWifiBus:'Wi-Fi on bus activity, after-run (min, 0 = off, recommended; Wi-Fi then only after plugging in)',
+ sVbatEn:'Voltage measurement is wired (GPIO36)',sVStart:'Minimum voltage for start (V)',sVRun:'Switch off below (V, for 60 s)',
+ sVRef:'Calibrate: voltage measured right now (V, empty = unchanged)',sApSsid:'Wi-Fi name (access point)',sApPass:'Wi-Fi password (min. 8 characters, empty = unchanged)',
+ sStaSsid:'Optional: home Wi-Fi / hotspot',sStaPass:'Home Wi-Fi password (empty = unchanged)',save:'Save',fwUpdate:'Firmware update',installed:'Installed',
+ upload:'Upload',reboot:'Reboot',rebootQ:'Reboot now?',noConn:'No connection',ago:'',noStatus:'No status from the car yet',thinks:'Switch assumes',
+ running:'running',off:'off',stopsIn:'stops in ',notActive:'not active',notMeasured:'not measured',tooLow:'too low to start',awake:'awake',asleep:'asleep',
+ canErr:'CAN error!',failed:'failed',home:'home Wi-Fi',slept:'x slept, ',ofTime:' % of the time',saved:'saved',savedReboot:' - Wi-Fi change applies after reboot',
+ err:'Error',reload:' - reload the page in 15 s',upFail:'Upload failed'}};
+let lang=localStorage.getItem('lang')||((navigator.language||'de').toLowerCase().startsWith('de')?'de':'en'),langSynced=false;
 const $=id=>document.getElementById(id);
+const t=k=>T[lang][k]||k;
 const fmt=s=>s<0?'-':s<120?s+' s':s<7200?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
-function post(u,body){return fetch(u,{method:'POST',body:body}).then(r=>r.json()).then(j=>{$('msg').textContent=j.msg||'';return j}).catch(e=>{$('msg').textContent='Keine Verbindung'})}
+const ago=s=>lang=='de'?t('ago')+fmt(s):fmt(s)+' ago';
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ $('lde').className=lang=='de'?'act':'';$('len').className=lang=='en'?'act':''}
+function sendLang(){const fd=new FormData();fd.append('lang',lang=='en'?1:0);return fetch('/api/settings',{method:'POST',body:fd}).catch(()=>{})}
+function setLang(l){lang=l;localStorage.setItem('lang',l);applyLang();sendLang().then(load)}
+function post(u,body){return fetch(u,{method:'POST',body:body}).then(r=>r.json()).then(j=>{$('msg').textContent=j.msg||'';return j}).catch(e=>{$('msg').textContent=t('noConn')})}
 function heater(on){post('/api/heater?on='+on)}
 function load(){fetch('/api/status').then(r=>r.json()).then(s=>{
- $('fw').textContent='v'+s.fw;$('fw2').textContent='v'+s.fw;document.title='XC70 Standheizung v'+s.fw;
+ // ESP language follows the page (event log and status texts come from the ESP)
+ if(!langSynced){langSynced=true;if(s.lang!=(lang=='en'?1:0))sendLang()}
+ $('fw').textContent='v'+s.fw;$('fw2').textContent='v'+s.fw;document.title=t('title')+' v'+s.fw;
  const h=$('heat');h.textContent=s.heat;h.className='big '+(s.heatCls);
- $('heatInfo').textContent=(s.st470>=0?'470 Byte 7 = '+s.st470.toString(16).toUpperCase().padStart(2,'0')+', vor '+fmt(s.st470Age):'Noch kein Status vom Auto')+' · Schalter denkt: '+(s.guess?'laeuft':'aus')+' ('+s.why+')';
- $('res').textContent=s.result+(s.cmdAgo>=0?' · vor '+fmt(s.cmdAgo):'');
- $('lim').textContent=s.limLeft>=0?'stoppt in '+fmt(s.limLeft):(s.maxRun?s.maxRun+' min (nicht aktiv)':'aus');
- $('vbat').innerHTML=s.vbat==null?'nicht gemessen':s.vbat.toFixed(2)+' V'+(s.vbatLow?' <span class=warn>zu niedrig fuer Start</span>':'');
- $('bus').textContent=(s.bus?'wach':'schlaeft')+(s.canOk?'':' · CAN-Fehler!')+' · RX '+s.rx+' · TX '+s.tx+(s.txFail?' ('+s.txFail+' fehlgeschl.)':'');
- $('wifi').textContent=fmt(s.wifiLeft)+(s.sta?' · Heim-WLAN '+s.sta:'');
+ $('heatInfo').textContent=(s.st470>=0?'470 Byte 7 = '+s.st470.toString(16).toUpperCase().padStart(2,'0')+', '+ago(s.st470Age):t('noStatus'))+' · '+t('thinks')+': '+(s.guess?t('running'):t('off'))+' ('+s.why+')';
+ $('res').textContent=s.result+(s.cmdAgo>=0?' · '+ago(s.cmdAgo):'');
+ $('lim').textContent=s.limLeft>=0?t('stopsIn')+fmt(s.limLeft):(s.maxRun?s.maxRun+' min ('+t('notActive')+')':t('off'));
+ $('vbat').innerHTML=s.vbat==null?t('notMeasured'):s.vbat.toFixed(2)+' V'+(s.vbatLow?' <span class=warn>'+t('tooLow')+'</span>':'');
+ $('bus').textContent=(s.bus?t('awake'):t('asleep'))+(s.canOk?'':' · '+t('canErr'))+' · RX '+s.rx+' · TX '+s.tx+(s.txFail?' ('+s.txFail+' '+t('failed')+')':'');
+ $('wifi').textContent=fmt(s.wifiLeft)+(s.sta?' · '+t('home')+' '+s.sta:'');
  $('up').textContent=fmt(s.up);
- $('sleep').textContent=s.sleeps+'x geschlafen, '+s.sleepPct+' % der Zeit';
+ $('sleep').textContent=s.sleeps+t('slept')+s.sleepPct+t('ofTime');
  $('rst').textContent=s.reset;
- $('log').textContent=s.log.map(e=>'vor '+fmt(e.a).padEnd(7)+' '+e.m).join('\n');
+ $('log').textContent=s.log.map(e=>ago(e.a).padEnd(11)+' '+e.m).join('\n');
 }).catch(()=>{})}
 function loadSet(){fetch('/api/settings').then(r=>r.json()).then(s=>{const f=$('set');
  for(const k in s){const e=f.elements[k];if(!e)continue;if(e.type=='checkbox')e.checked=s[k];else e.value=s[k]}})}
 function saveSet(){const f=$('set'),fd=new FormData();
  for(const e of f.elements){if(!e.name)continue;if(e.type=='checkbox')fd.append(e.name,e.checked?1:0);else fd.append(e.name,e.value)}
- post('/api/settings',fd).then(j=>{$('setMsg').textContent=j&&j.ok?'gespeichert'+(j.reboot?' - WLAN-Aenderung gilt nach Neustart':''):'Fehler';loadSet()});return false}
+ post('/api/settings',fd).then(j=>{$('setMsg').textContent=j&&j.ok?t('saved')+(j.reboot?t('savedReboot'):''):t('err');loadSet()});return false}
 function upload(){const f=$('fwfile').files[0];if(!f)return;const x=new XMLHttpRequest(),fd=new FormData();fd.append('fw',f);
  x.upload.onprogress=e=>{$('upMsg').textContent='Upload '+Math.round(e.loaded*100/e.total)+' %'};
- x.onload=()=>{$('upMsg').textContent=x.responseText+' - Seite in 15 s neu laden'};x.onerror=()=>{$('upMsg').textContent='Upload fehlgeschlagen'};
+ x.onload=()=>{$('upMsg').textContent=x.responseText+t('reload')};x.onerror=()=>{$('upMsg').textContent=t('upFail')};
  x.open('POST','/update');x.send(fd)}
-load();loadSet();setInterval(load,2000);
+applyLang();load();loadSet();setInterval(load,2000);
 </script></body></html>

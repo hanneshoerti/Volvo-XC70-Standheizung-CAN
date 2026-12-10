@@ -4,7 +4,7 @@
 static const size_t LOG_N = 40, LOG_LEN = 96;
 static char lines[LOG_N][LOG_LEN];
 static uint32_t stamps[LOG_N];
-static size_t head = 0;   // Anzahl geschriebener Eintraege
+static size_t head = 0;   // number of entries written
 static SemaphoreHandle_t mtx = nullptr;
 
 static void ensureMtx() { if (!mtx) mtx = xSemaphoreCreateRecursiveMutex(); }

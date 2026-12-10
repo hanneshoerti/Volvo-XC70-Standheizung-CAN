@@ -13,14 +13,14 @@ static uint32_t lastSample = 0;
 void powerBegin() {
 #if PIN_VBAT >= 0
   analogReadResolution(12);
-  analogSetPinAttenuation(PIN_VBAT, ADC_11db);   // Messbereich bis ca. 3,1 V am Pin = ca. 17 V Batterie
+  analogSetPinAttenuation(PIN_VBAT, ADC_11db);   // range up to approx. 3.1 V at the pin = approx. 17 V battery
 #endif
 }
 
 static float readUncal() {
 #if PIN_VBAT >= 0
   uint32_t sum = 0;
-  for (int i = 0; i < 8; i++) sum += analogReadMilliVolts(PIN_VBAT);   // werkskalibriert (eFuse)
+  for (int i = 0; i < 8; i++) sum += analogReadMilliVolts(PIN_VBAT);   // factory-calibrated (eFuse)
   return sum / 8.0f / 1000.0f * VBAT_DIVIDER;
 #else
   return NAN;
@@ -32,7 +32,7 @@ void powerLoop() {
   if (!isnan(vRawFilt) && millis() - lastSample < 200) return;
   lastSample = millis();
   float v = readUncal();
-  vRawFilt = isnan(vRawFilt) ? v : vRawFilt + (v - vRawFilt) * 0.1f;   // ca. 2 s Zeitkonstante
+  vRawFilt = isnan(vRawFilt) ? v : vRawFilt + (v - vRawFilt) * 0.1f;   // approx. 2 s time constant
   vFilt = vRawFilt * settings.vbatCal;
 }
 
@@ -45,17 +45,17 @@ uint32_t powerSleep(bool gpioWake, uint32_t timerS) {
   canSuspend();
   Serial.flush();
   if (gpioWake) {
-    gpio_wakeup_enable((gpio_num_t)PIN_CAN_RX, GPIO_INTR_LOW_LEVEL);   // dominantes Bit = Low an CRX
+    gpio_wakeup_enable((gpio_num_t)PIN_CAN_RX, GPIO_INTR_LOW_LEVEL);   // dominant bit = low at CRX
     esp_sleep_enable_gpio_wakeup();
   }
   if (timerS) esp_sleep_enable_timer_wakeup((uint64_t)timerS * 1000000ULL);
   uint32_t t0 = millis();
   esp_light_sleep_start();
-  uint32_t slept = millis() - t0;   // millis() laeuft im Leichtschlaf weiter
+  uint32_t slept = millis() - t0;   // millis() keeps running during light sleep
   esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
   if (gpioWake) gpio_wakeup_disable((gpio_num_t)PIN_CAN_RX);
   canResume();
-  vFilt = vRawFilt = NAN;   // alte Messung verwerfen, wird sofort neu gemessen
+  vFilt = vRawFilt = NAN;   // discard old reading, measured again right away
   powerLoop();
   return slept;
 }
