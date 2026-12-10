@@ -25,6 +25,10 @@ static int heaterLeft = 0;
 static uint8_t heaterCode = 0;
 static uint32_t heaterNext = 0, heaterWakeUntil = 0;
 static uint32_t watchUntil = 0;
+static bool heaterReadyWait = false;   // warten, bis das Heizungs-Steuergeraet bereit ist
+static uint32_t retryAt = 0;          // Zeitpunkt fuer Start-Wiederholung (0 = keine)
+static uint8_t retriesLeft = 0;
+static uint32_t readyWaitSince = 0;
 static bool watchStart = false;
 
 // Lampentaste
@@ -175,7 +179,7 @@ static void onFrame(const twai_message_t &m) {
   uint32_t now = millis();
   hi.rxTotal++;
   hi.lastRxMs = now;
-  if (!hi.busAwake) { hi.busAwake = true; Serial.printf("Bus wach (erste ID %03lX)\n", (unsigned long)m.identifier); }
+  if (!hi.busAwake) { hi.busAwake = true; hi.busWakeMs = now; Serial.printf("Bus wach (erste ID %03lX)\n", (unsigned long)m.identifier); }
   if (m.extd || m.rtr || m.data_length_code < 8) return;
   switch (m.identifier) {
     case ID_HEATER_STAT: {
@@ -211,6 +215,9 @@ static void heaterTick() {
     heaterLeft = HEATER_REPEAT;
     heaterNext = now;
     watchUntil = 0;
+    retriesLeft = req == 1 ? START_RETRIES : 0;
+    retryAt = 0;
+    heaterReadyWait = true; readyWaitSince = now;
     snprintf(hi.result, sizeof(hi.result), "%s gesendet (%s)", req == 1 ? "Start" : "Stopp", srcName(src));
     evlog("HEIZUNG %s (Quelle: %s)", req == 1 ? "START" : "STOPP", srcName(src));
     ensureNormal();
@@ -222,28 +229,51 @@ static void heaterTick() {
     }
   }
   if (heaterWakeUntil) {
-    if (hi.busAwake) { heaterWakeUntil = 0; heaterNext = millis() + HEATER_WAKE_SETTLE_MS; }
+    if (hi.busAwake) { heaterWakeUntil = 0; heaterNext = millis() + HEATER_WAKE_SETTLE_MS; heaterReadyWait = true; }
     else if (after(heaterWakeUntil)) {
       evlog("Bus ist nicht aufgewacht - Abbruch");
       snprintf(hi.result, sizeof(hi.result), "Fehler: Bus nicht aufgewacht");
       heaterWakeUntil = 0; heaterLeft = 0;
     }
   }
-  if (!heaterWakeUntil && heaterLeft > 0 && after(heaterNext)) {
+  if (!heaterWakeUntil && heaterLeft > 0 && heaterReadyWait) {
+    // Erst senden, wenn das Heizungs-Steuergeraet nach dem Buswecken bereit ist
+    uint32_t now = millis(), awake = now - hi.busWakeMs;
+    bool seen470 = hi.st470Ms && (int32_t)(hi.st470Ms - hi.busWakeMs) >= 0;
+    bool ready = awake >= HEATER_READY_MIN_MS && seen470 && now - hi.st470Ms < 2000;
+    if (ready || awake >= HEATER_READY_MAX_MS) {
+      heaterReadyWait = false;
+      if (now - readyWaitSince > 100)   // nur loggen, wenn wirklich gewartet wurde
+        evlog("Heizung bereit nach %lu ms Buswachzeit%s", (unsigned long)awake, seen470 ? "" : " (keine 470 gesehen)");
+      uint32_t t = now + (seen470 ? HEATER_READY_GAP_MS : 0);
+      if ((int32_t)(t - heaterNext) > 0) heaterNext = t;
+    }
+  }
+  if (!heaterWakeUntil && !heaterReadyWait && heaterLeft > 0 && after(heaterNext)) {
     tx(makeHeaterFrame(heaterCode), 20);
     heaterNext += HEATER_INTERVAL_MS;
     if (--heaterLeft == 0) {
       watchStart = heaterCode == 0x03;
       watchUntil = millis() + (watchStart ? FEEDBACK_START_MS : FEEDBACK_STOP_MS);
+      retryAt = (watchStart && retriesLeft) ? millis() + START_RETRY_MS : 0;
     }
+  }
+  if (watchUntil && retryAt && after(retryAt) && !is470Running(hi.st470)) {
+    // Heizung hat nicht reagiert -> Startbefehl einmal wiederholen
+    retriesLeft--; retryAt = 0; watchUntil = 0;
+    evlog("Keine Reaktion (470=%02X) - wiederhole Start", hi.st470);
+    heaterLeft = HEATER_REPEAT; heaterNext = millis();
+    ensureNormal();
+    if (!hi.busAwake) { tx(makeHeaterFrame(heaterCode), 20); heaterWakeUntil = millis() + BUS_WAKE_TIMEOUT_MS; }
   }
   if (watchUntil) {
     bool ok = watchStart ? is470Running(hi.st470) : is470Off(hi.st470);
     if (ok) {
       snprintf(hi.result, sizeof(hi.result), "%s bestaetigt (470=%02X)", watchStart ? "Start" : "Stopp", hi.st470);
       evlog("%s", hi.result);
-      watchUntil = 0;
+      watchUntil = 0; retryAt = 0;
     } else if (after(watchUntil)) {
+      retryAt = 0;
       if (watchStart) {
         snprintf(hi.result, sizeof(hi.result), "Start NICHT bestaetigt (470=%02X)", hi.st470);
         hi.ownRun = false;   // Heizung laeuft nicht -> Laufzeitgrenze nicht scharf schalten
@@ -307,7 +337,7 @@ static void blinkTick() {
 bool canBlinking() { return blinkReq || blinkWakeUntil || blinkPhases > 0 || blinkTail > 0; }
 
 bool canBusy() {
-  return heaterReq || heaterLeft > 0 || heaterWakeUntil || canBlinking();
+  return heaterReq || heaterLeft > 0 || heaterWakeUntil || retryAt || canBlinking();
 }
 
 void canLoop() {
@@ -337,7 +367,7 @@ void canLoop() {
     twai_status_info_t s;
     if (installed && twai_get_status_info(&s) == ESP_OK && s.state == TWAI_STATE_BUS_OFF) {
       evlog("CAN: BUS-OFF - Neustart im Listen-Only-Modus");
-      heaterLeft = 0; heaterWakeUntil = 0; blinkPhases = 0;   // Aus-Sequenz (blinkTail) bleibt bestehen
+      heaterLeft = 0; heaterWakeUntil = 0; heaterReadyWait = false; retryAt = 0; blinkPhases = 0;   // Aus-Sequenz (blinkTail) bleibt bestehen
       autoNormal = false;
       startDriver(false);
       if (blinkTail > 0) { ensureNormal(); }

@@ -1,6 +1,6 @@
 #pragma once
 // XC70 Standheizungs-Schalter: dauerhaft im Auto, schlaeft bei ruhendem Bus.
-#define FW_VERSION "1.0.8"   // <- Versionsnummer (auch oben im Kopf der .ino anpassen)
+#define FW_VERSION "1.0.9"   // <- Versionsnummer (auch oben im Kopf der .ino anpassen)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -22,6 +22,15 @@
 #define HEATER_INTERVAL_MS     50
 #define BUS_WAKE_TIMEOUT_MS    3000   // so lange warten, bis der geweckte Bus antwortet
 #define HEATER_WAKE_SETTLE_MS  500
+// Nach dem Aufwachen des Busses (z. B. durch die Schluesseltaste) braucht das Heizungs-Steuergeraet
+// eine Weile. Gesendet wird erst, wenn der Bus mind. HEATER_READY_MIN_MS wach ist UND seit dem
+// Aufwachen eine 470 von der Heizung kam (max. HEATER_READY_MAX_MS warten).
+#define HEATER_READY_MIN_MS    2000
+#define HEATER_READY_MAX_MS    8000
+#define HEATER_READY_GAP_MS    300     // nach der ersten 470 noch kurz warten
+// Kommt nach einem Start nicht innerhalb von START_RETRY_MS "startet/laeuft", wird einmal wiederholt
+#define START_RETRY_MS         6000
+#define START_RETRIES          1
 #define BLINK_WAKE_SETTLE_MS   300
 #define HEATER_OWN_CMD_MS      180000UL  // 3 min: eigener letzter Befehl zaehlt statt 470
 #define LAMP_DOUBLE_MS         3000      // 2x Lampentaste in 3 s = umschalten

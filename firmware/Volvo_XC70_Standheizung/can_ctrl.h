@@ -11,6 +11,7 @@ struct HeaterInfo {
   bool     ownRun = false;    // wir haben gestartet und es laeuft (fuer Laufzeitbegrenzung)
   uint32_t ownRunStartMs = 0;
   bool     busAwake = false;
+  uint32_t busWakeMs = 0;     // wann der Bus zuletzt aufgewacht ist
   uint32_t lastRxMs = 0;
   uint32_t rxTotal = 0, txTotal = 0, txFail = 0;
   bool     canOk = false;

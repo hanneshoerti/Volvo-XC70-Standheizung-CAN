@@ -1,5 +1,5 @@
 // ============================================================
-//  Volvo XC70 Standheizung  -  Firmware Version 1.0.8
+//  Volvo XC70 Standheizung  -  Firmware Version 1.0.9
 //  (die Versionsnummer steht in config.h: FW_VERSION; sie wird beim
 //   Start seriell ausgegeben und oben auf der Webseite angezeigt)
 // ============================================================
