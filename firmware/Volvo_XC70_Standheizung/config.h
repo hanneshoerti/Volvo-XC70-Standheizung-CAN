@@ -1,6 +1,6 @@
 #pragma once
 // Volvo XC70 parking heater switch: stays in the car permanently, sleeps while the bus is idle.
-#define FW_VERSION "1.1.1"   // <- version number (also update the header of the .ino)
+#define FW_VERSION "1.1.2"   // <- version number (also update the header of the .ino)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX

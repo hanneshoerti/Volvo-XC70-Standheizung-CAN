@@ -16,6 +16,7 @@ label{display:block;margin:8px 0 2px;color:#aaa}input[type=text],input[type=pass
 small{color:#888}.warn{color:#f66}
 </style></head><body><main>
 <h1><span data-t="title"></span> <small id="fw"></small><span id="lang"><button id="lde" onclick="setLang('de')">DE</button><button id="len" onclick="setLang('en')">EN</button></span></h1>
+<div id="offline" class="card warn" style="display:none"></div>
 <div class="card">
  <div><span data-t="heater"></span>: <span id="heat" class="big unk">?</span></div>
  <div><small id="heatInfo"></small></div>
@@ -69,7 +70,7 @@ de:{title:'XC70 Standheizung',heater:'Heizung',start:'Start',stop:'Stopp',lastCm
  upload:'Hochladen',reboot:'Neustart',rebootQ:'Neu starten?',noConn:'Keine Verbindung',ago:'vor ',noStatus:'Noch kein Status vom Auto',thinks:'Schalter denkt',
  running:'läuft',off:'aus',stopsIn:'stoppt in ',notActive:'nicht aktiv',notMeasured:'nicht gemessen',tooLow:'zu niedrig für Start',awake:'wach',asleep:'schläft',
  canErr:'CAN-Fehler!',failed:'fehlgeschl.',home:'Heim-WLAN',slept:'x geschlafen, ',ofTime:' % der Zeit',saved:'gespeichert',savedReboot:' - WLAN-Änderung gilt nach Neustart',
- err:'Fehler',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen'},
+ err:'Fehler',offline:'Keine Verbindung zum ESP seit ',offline2:' – die angezeigten Werte sind veraltet (WLAN des ESP aus?).',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen'},
 en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCmd:'Last command',limit:'Run-time limit',battery:'Battery',
  wifiLeft:'Wi-Fi left',uptime:'ESP uptime',sleep:'Sleep',lastReset:'Last reboot',wifi30:'Keep Wi-Fi on for 30 min',blinkTest:'Test: indicators',
  events:'Events',settings:'Settings',sLamp:'Lamp button 2× on the key fob toggles the heater',
@@ -80,7 +81,8 @@ en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCm
  upload:'Upload',reboot:'Reboot',rebootQ:'Reboot now?',noConn:'No connection',ago:'',noStatus:'No status from the car yet',thinks:'Switch assumes',
  running:'running',off:'off',stopsIn:'stops in ',notActive:'not active',notMeasured:'not measured',tooLow:'too low to start',awake:'awake',asleep:'asleep',
  canErr:'CAN error!',failed:'failed',home:'home Wi-Fi',slept:'x slept, ',ofTime:' % of the time',saved:'saved',savedReboot:' - Wi-Fi change applies after reboot',
- err:'Error',reload:' - reload the page in 15 s',upFail:'Upload failed'}};
+ err:'Error',offline:'No connection to the ESP for ',offline2:' – the values shown are outdated (ESP Wi-Fi off?).',reload:' - reload the page in 15 s',upFail:'Upload failed'}};
+let lastOk=Date.now();
 let lang=localStorage.getItem('lang')||((navigator.language||'de').toLowerCase().startsWith('de')?'de':'en'),langSynced=false;
 const $=id=>document.getElementById(id);
 const t=k=>T[lang][k]||k;
@@ -92,7 +94,8 @@ function sendLang(){const fd=new FormData();fd.append('lang',lang=='en'?1:0);ret
 function setLang(l){lang=l;localStorage.setItem('lang',l);applyLang();sendLang().then(load)}
 function post(u,body){return fetch(u,{method:'POST',body:body}).then(r=>r.json()).then(j=>{$('msg').textContent=j.msg||'';return j}).catch(e=>{$('msg').textContent=t('noConn')})}
 function heater(on){post('/api/heater?on='+on)}
-function load(){fetch('/api/status').then(r=>r.json()).then(s=>{
+function load(){fetch('/api/status',{signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined}).then(r=>r.json()).then(s=>{
+ lastOk=Date.now();$('offline').style.display='none';
  // ESP language follows the page (event log and status texts come from the ESP)
  if(!langSynced){langSynced=true;if(s.lang!=(lang=='en'?1:0))sendLang()}
  $('fw').textContent='v'+s.fw;$('fw2').textContent='v'+s.fw;document.title=t('title')+' v'+s.fw;
@@ -107,7 +110,9 @@ function load(){fetch('/api/status').then(r=>r.json()).then(s=>{
  $('sleep').textContent=s.sleeps+t('slept')+s.sleepPct+t('ofTime');
  $('rst').textContent=s.reset;
  $('log').textContent=s.log.map(e=>ago(e.a).padEnd(11)+' '+e.m).join('\n');
-}).catch(()=>{})}
+}).catch(()=>{});checkOffline()}
+function checkOffline(){const d=Math.round((Date.now()-lastOk)/1000);const o=$('offline');
+ if(d>6){o.style.display='';o.textContent=t('offline')+fmt(d)+t('offline2')}else o.style.display='none'}
 function loadSet(){fetch('/api/settings').then(r=>r.json()).then(s=>{const f=$('set');
  for(const k in s){const e=f.elements[k];if(!e)continue;if(e.type=='checkbox')e.checked=s[k];else e.value=s[k]}})}
 function saveSet(){const f=$('set'),fd=new FormData();
