@@ -1,6 +1,6 @@
 #pragma once
 // XC70 Standheizungs-Schalter: dauerhaft im Auto, schlaeft bei ruhendem Bus.
-#define FW_VERSION "1.0.9"   // <- Versionsnummer (auch oben im Kopf der .ino anpassen)
+#define FW_VERSION "1.0.10"   // <- Versionsnummer (auch oben im Kopf der .ino anpassen)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -29,8 +29,11 @@
 #define HEATER_READY_MAX_MS    8000
 #define HEATER_READY_GAP_MS    300     // nach der ersten 470 noch kurz warten
 // Kommt nach einem Start nicht innerhalb von START_RETRY_MS "startet/laeuft", wird einmal wiederholt
+// Start wird immer mehrfach gesendet: 2. Paket nach START_REPEAT_MS (unabhaengig von 470, ausser die Heizung
+// meldet schon "startet/laeuft"), 3. Paket nach weiteren START_RETRY_MS, falls immer noch keine Reaktion.
+#define START_REPEAT_MS        2500
 #define START_RETRY_MS         6000
-#define START_RETRIES          1
+#define START_RETRIES          2
 #define BLINK_WAKE_SETTLE_MS   300
 #define HEATER_OWN_CMD_MS      180000UL  // 3 min: eigener letzter Befehl zaehlt statt 470
 #define LAMP_DOUBLE_MS         3000      // 2x Lampentaste in 3 s = umschalten
@@ -55,6 +58,7 @@
 #define BUS_QUIET_MS        3000     // so lange kein Frame = Bus schlaeft
 #define MIN_AWAKE_MS        2000     // nach dem Aufwachen mindestens so lange wach bleiben
 #define WIFI_BOOT_MIN       5        // nach dem Einstecken/Neustart: WLAN 5 min an (bleibt an, solange jemand verbunden ist)
+#define WIFI_AFTER_CMD_MIN  10       // nach jedem Heizungsbefehl (Schluessel/Web): WLAN 10 min an (zum Nachsehen im Log)
 #define WIFI_CLIENT_KEEP_MIN 2       // solange ein Geraet mit dem AP verbunden ist: WLAN mind. 2 min weiter an
 #define CPU_MHZ_WIFI        160      // CPU-Takt mit WLAN
 #define CPU_MHZ_IDLE        80       // CPU-Takt ohne WLAN (spart ca. 10-20 mA, CAN laeuft weiter)

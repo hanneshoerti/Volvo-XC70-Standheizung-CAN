@@ -1,5 +1,5 @@
 // ============================================================
-//  Volvo XC70 Standheizung  -  Firmware Version 1.0.9
+//  Volvo XC70 Standheizung  -  Firmware Version 1.0.10
 //  (die Versionsnummer steht in config.h: FW_VERSION; sie wird beim
 //   Start seriell ausgegeben und oben auf der Webseite angezeigt)
 // ============================================================
@@ -12,6 +12,7 @@
 // - WLAN nur nach dem Einstecken/Neustart fuer 5 min. Bleibt an, solange ein Geraet
 //   verbunden ist oder die Seite benutzt wird; danach aus bis zum naechsten Einstecken.
 //   Auf der Seite verlaengert der Knopf "WLAN 30 min an lassen" das WLAN (z. B. fuers Update).
+//   Ausserdem 10 min nach jedem Heizungsbefehl (Schluessel/Web), um das Ereignis-Log anzusehen.
 //   Optional (Einstellung, Standard aus): WLAN auch bei Busaktivitaet + Nachlauf.
 // - CPU 80 MHz ohne WLAN, 160 MHz mit WLAN
 // - Laufzeitbegrenzung fuer eigene, bestaetigte Starts; Unterspannungsschutz (optional, ADC an GPIO36)
@@ -88,11 +89,13 @@ static void wifiStop() {
 static void wifiManage() {
   if (webTouched()) wifiKeep(WIFI_WEB_KEEP_MIN * 60000UL);
   if (webMaintRequested()) { wifiKeep(WIFI_MAINT_MIN * 60000UL); evlog("WLAN bleibt %d min an", WIFI_MAINT_MIN); }
+  static uint32_t seenCmdMs = 0;
+  if (hi.lastCmdMs && hi.lastCmdMs != seenCmdMs) { seenCmdMs = hi.lastCmdMs; wifiKeep(WIFI_AFTER_CMD_MIN * 60000UL); }
   if (wifiOn && WiFi.softAPgetStationNum() > 0) wifiKeep(WIFI_CLIENT_KEEP_MIN * 60000UL);   // jemand ist verbunden
   if (hi.busAwake && settings.wifiBusMin) wifiKeep(settings.wifiBusMin * 60000UL);
   if (wifiWanted && (int32_t)(millis() - wifiUntil) >= 0) wifiWanted = false;
   if (webBusy()) wifiWanted = true;          // Upload/Neustart nicht abwuergen
-  if (wifiWanted && !wifiOn) wifiStart();
+  if (wifiWanted && !wifiOn) { if (!canBusy()) wifiStart(); }   // nicht mitten in eine Sende-Sequenz hinein (Stromspitze)
   else if (!wifiWanted && wifiOn) wifiStop();
 }
 

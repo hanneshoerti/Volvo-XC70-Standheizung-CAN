@@ -250,18 +250,20 @@ static void heaterTick() {
     }
   }
   if (!heaterWakeUntil && !heaterReadyWait && heaterLeft > 0 && after(heaterNext)) {
+    if (heaterLeft == HEATER_REPEAT && retriesLeft == START_RETRIES && heaterCode == 0x03)
+      evlog("Start-Paket 1 (470=%02X, Bus %lu ms wach)", hi.st470, (unsigned long)(millis() - hi.busWakeMs));
     tx(makeHeaterFrame(heaterCode), 20);
     heaterNext += HEATER_INTERVAL_MS;
     if (--heaterLeft == 0) {
       watchStart = heaterCode == 0x03;
       watchUntil = millis() + (watchStart ? FEEDBACK_START_MS : FEEDBACK_STOP_MS);
-      retryAt = (watchStart && retriesLeft) ? millis() + START_RETRY_MS : 0;
+      retryAt = (watchStart && retriesLeft) ? millis() + (retriesLeft == START_RETRIES ? START_REPEAT_MS : START_RETRY_MS) : 0;
     }
   }
   if (watchUntil && retryAt && after(retryAt) && !is470Running(hi.st470)) {
     // Heizung hat nicht reagiert -> Startbefehl einmal wiederholen
     retriesLeft--; retryAt = 0; watchUntil = 0;
-    evlog("Keine Reaktion (470=%02X) - wiederhole Start", hi.st470);
+    evlog("Start-Paket %d (470=%02X, Bus %lu ms wach)", START_RETRIES - retriesLeft + 1, hi.st470, (unsigned long)(millis() - hi.busWakeMs));
     heaterLeft = HEATER_REPEAT; heaterNext = millis();
     ensureNormal();
     if (!hi.busAwake) { tx(makeHeaterFrame(heaterCode), 20); heaterWakeUntil = millis() + BUS_WAKE_TIMEOUT_MS; }

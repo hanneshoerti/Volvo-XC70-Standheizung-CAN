@@ -1,8 +1,8 @@
-# Firmware: Volvo XC70 Standheizung (v1.0.9)
+# Firmware: Volvo XC70 Standheizung (v1.0.10)
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.0.9: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.0.10: noch nicht im Fahrzeug getestet.** Die Logik für CAN, Lampentaste und Blinker stammt aus dem erprobten Sniffer. Neu und ungetestet sind Leichtschlaf, Wecken aus dem Schlaf und das WLAN-Zeitfenster. Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -14,8 +14,8 @@ Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Sta
 
 Start oder Stopp: Innerhalb von 3 min nach dem eigenen letzten Befehl zählt dieser, sonst der Status 470. Byte 7 ist ein Bitfeld, ausgewertet wird das untere Nibble (x8 = aus, x9 = startet, xA/xD = läuft; 48 zählt also als aus).
 Nach dem Aufwecken des Busses (z. B. durch die Schlüsseltaste) wartet die Firmware, bis der Bus mindestens 2 s wach ist
-und das Heizungs-Steuergerät sich mit 470 gemeldet hat (max. 8 s), und sendet erst dann den Start. Meldet 470 nach 6 s
-nicht „startet/läuft“, wird der Start einmal wiederholt. Die Quittung per Blinker kommt trotzdem sofort.
+und das Heizungs-Steuergerät sich mit 470 gemeldet hat (max. 8 s), und sendet erst dann den Start. Der Start wird immer
+mehrfach gesendet: 2. Paket nach 2,5 s, 3. Paket nach weiteren 6 s, solange 470 nicht „startet/läuft“ meldet. Die Quittung per Blinker kommt trotzdem sofort.
 Die Blinker bekommen nach jedem Blinken 15× 88 + 5× 08. Startet der ESP mitten im Blinken neu, schickt er sofort die Aus-Sequenz.
 
 ## Weboberfläche
@@ -28,7 +28,8 @@ WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher (ab v1.0.7):
 1. **5 min nach dem Einstecken / Neustart.** Verbindet sich niemand, geht es aus.
 2. **Solange ein Gerät mit dem Access Point verbunden ist** bzw. die Seite benutzt wird (jeder Aufruf hält es 3 min an),
    Knopf „WLAN 30 min“ für längere Arbeiten (Update).
-3. Optional **bei Busaktivität + Nachlauf** (Einstellung, Standard 0 = aus). Vorsicht: Mit gesetztem Heizungs-Timer weckt
+3. **10 min nach jedem Heizungsbefehl** (Schlüssel oder Web), damit man im Ereignis-Log nachsehen kann.
+4. Optional **bei Busaktivität + Nachlauf** (Einstellung, Standard 0 = aus). Vorsicht: Mit gesetztem Heizungs-Timer weckt
    das CEM den Bus jede Minute, das WLAN wäre dann praktisch dauernd an.
 
 Danach ist der ESP nicht mehr per WLAN erreichbar, auch nicht übers Heim-WLAN. Zum Ändern oder Updaten: kurz ausstecken.
