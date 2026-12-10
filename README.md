@@ -2,7 +2,7 @@
 
 Ein kleines Gerät am OBD-Anschluss startet und stoppt die werkseitige Standheizung, wenn man die **Lampentaste am Original-Funkschlüssel zweimal** drückt. Die **Spiegelblinker** bestätigen den Befehl. Keine App, kein GSM-Modul, kein Eingriff in Kabelbäume: nur ein ESP32, ein CAN-Transceiver und ein Spannungswandler.
 
-> ⚠️ **Inoffizielles Hobbyprojekt, Benutzung auf eigene Gefahr.** Nicht mit Volvo oder einem Heizungshersteller verbunden. Das Gerät sendet Botschaften auf den CAN-Bus des Fahrzeugs. Bitte vorher [HAFTUNGSAUSSCHLUSS.md](HAFTUNGSAUSSCHLUSS.md) lesen. **Standheizung nie in geschlossenen Räumen betreiben (Kohlenmonoxid!).**
+> ⚠️ **Inoffizielles Hobbyprojekt, Benutzung auf eigene Gefahr.** Nicht mit Volvo oder einem Heizungshersteller verbunden. Das Gerät sendet Botschaften auf den CAN-Bus des Fahrzeugs. Bitte vorher [HAFTUNGSAUSSCHLUSS.md](HAFTUNGSAUSSCHLUSS.md) lesen. **Standheizung nie in geschlossenen Räumen (Kohlenmonoxid!) und nie über brennbarem Untergrund betreiben (Brandgefahr).**
 
 ![Funktionsablauf](docs/bilder/funktionsablauf.svg)
 
@@ -16,7 +16,7 @@ Ein einzelner Druck auf die Lampentaste bleibt ganz normal das Umfeldlicht.
 
 Weitere Funktionen der Firmware: Laufzeitbegrenzung (Standard 40 min), Schlafmodus bei ruhendem Bus, optionaler Unterspannungsschutz, kleine Weboberfläche mit Status, Start/Stopp und Firmware-Update über WLAN.
 
-> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.0.11 mit Schlafmodus ist **noch nicht im Fahrzeug getestet**.
+> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.0.11 mit Schlafmodus läuft im Testbetrieb an einem Fahrzeug, ein Langzeittest steht noch aus.
 
 ## Kompatibilität
 | | |
@@ -53,6 +53,9 @@ Details und Teileliste: [docs/hardware.md](docs/hardware.md).
 
 ## Sicherheit der Funkverbindung
 Die Firmware öffnet ein eigenes WLAN mit Weboberfläche. **Die Standardpasswörter stehen öffentlich in diesem Repository. Bitte beim ersten Start sofort ändern!** Sonst kann jeder in WLAN-Reichweite die Heizung schalten.
+
+## Woher stammen die Botschaften?
+Ausschließlich aus eigenen Mitschnitten am eigenen Fahrzeug (siehe [docs/selbst-sniffen.md](docs/selbst-sniffen.md)). Keine Herstellerdokumente oder -software.
 
 ## Lizenz
 Code und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Volvo und andere genannte Marken gehören ihren jeweiligen Inhabern und werden nur zur Beschreibung der Kompatibilität genannt.
