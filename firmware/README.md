@@ -26,6 +26,8 @@ Wi-Fi **XC70-Heizung**, default password `volvoxc70` (**please change!**), brows
 
 German and English: **DE/EN** switch in the top right corner (remembered in the browser, defaults to the browser language). Events and status texts come from the ESP and switch too.
 
+<img src="../docs/images/webui-en.png" width="360" alt="Web interface (example data)">
+
 ## When is Wi-Fi on?
 Wi-Fi draws about 80–120 mA, which does not suit permanent operation. Therefore (from v1.0.7):
 1. **For 5 min after power-up / reboot.** If nobody connects, it switches off.

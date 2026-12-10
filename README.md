@@ -20,6 +20,11 @@ Further firmware features: run-time limit (default 40 min), sleep mode while the
 
 > **Status:** The CAN messages and key-fob operation are proven on the car. The lean firmware v1.1.0 with sleep mode is in trial use on one car; a long-term test is still pending.
 
+## Web interface
+<img src="docs/images/webui-en.png" width="360" alt="Web interface (example data)">
+
+*Screenshot with example data. Switchable between German and English (top right).*
+
 ## Compatibility
 | | |
 |---|---|

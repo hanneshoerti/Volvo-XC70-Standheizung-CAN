@@ -20,6 +20,11 @@ Weitere Funktionen der Firmware: Laufzeitbegrenzung (Standard 40 min), Schlafmod
 
 > **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.1.0 mit Schlafmodus läuft im Testbetrieb an einem Fahrzeug, ein Langzeittest steht noch aus.
 
+## Weboberfläche
+<img src="docs/images/webui-de.png" width="360" alt="Weboberfläche (Beispieldaten)">
+
+*Screenshot mit Beispieldaten. Umschaltbar zwischen Deutsch und Englisch (oben rechts).*
+
 ## Kompatibilität
 | | |
 |---|---|

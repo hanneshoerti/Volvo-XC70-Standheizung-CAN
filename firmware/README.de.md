@@ -29,6 +29,8 @@ WLAN **XC70-Heizung**, Standardpasswort `volvoxc70` (**bitte ändern!**), Browse
 
 Deutsch und Englisch: Umschalter **DE/EN** oben rechts (wird im Browser gemerkt, Standard ist die Browsersprache). Ereignisse und Statustexte kommen vom ESP und wechseln mit.
 
+<img src="../docs/images/webui-de.png" width="360" alt="Weboberfläche (Beispieldaten)">
+
 ## Wann ist das WLAN an?
 WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher (ab v1.0.7):
 1. **5 min nach dem Einstecken / Neustart.** Verbindet sich niemand, geht es aus.
