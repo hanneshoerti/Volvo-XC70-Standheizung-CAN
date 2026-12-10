@@ -34,6 +34,7 @@ Im Normalbetrieb sendet das Fahrzeug `0B0` etwa 20-mal pro Sekunde. Byte 3 steht
 - Beim Start über das Menü im Kombiinstrument kommt ein einzelner Frame mit `03`, danach steht Byte 3 dauerhaft auf `01`. Beim Stopp kommt `02`, danach wieder `00`.
 - Ein einzelner Frame hat beim Test nicht zuverlässig gereicht, **20 Wiederholungen im 50-ms-Takt** dagegen schon.
 - Byte 8 wechselt im Original bei jedem Frame zwischen `00` und `20`. Für den Start war das nicht nötig.
+- **Kollisionen vermeiden:** Ist das Kombiinstrument (DIM) wach, sendet es `0B0` selbst. Sendet man gleichzeitig dieselbe ID mit anderem Inhalt, kann der Bus in den Fehlerzustand BUS-OFF gehen. Die Firmware sendet deshalb direkt nach einem DIM-Frame, übernimmt dessen Lebenszeichen (Byte 8) und schaltet die automatische Wiederholung des CAN-Controllers ab (single-shot). Dasselbe gilt für `06C`.
 
 ## 470: Heizungsstatus (Rückmeldung)
 Byte 7: `08` = aus, `09` = startet, `0A` bzw. `0D` = läuft. Das Byte ist offenbar ein Bitfeld: Entscheidend ist das untere Nibble (`x8` aus, `x9` startet, `xA`/`xD` läuft). Auch `48` wurde beobachtet und bedeutet „aus“.
