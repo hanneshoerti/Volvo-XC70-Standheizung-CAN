@@ -1,5 +1,7 @@
 # Selbst sniffen: Botschaften am eigenen Auto finden
 
+🇬🇧 [English](../en/sniffing.md) · 🇩🇪 **Deutsch**
+
 Wenn dein Fahrzeug anders reagiert oder du weitere Funktionen suchst, kannst du die Botschaften selbst mitschneiden. Die Hardware aus [hardware.md](hardware.md) eignet sich dafür direkt.
 
 ## Grundregeln

@@ -1,61 +1,63 @@
-# Standheizung per Funkschlüssel für den Volvo XC70 (ESP32 + CAN)
+# Key-fob remote start for the factory parking heater – Volvo XC70 (ESP32 + CAN)
 
-Ein kleines Gerät am OBD-Anschluss startet und stoppt die werkseitige Standheizung, wenn man die **Lampentaste am Original-Funkschlüssel zweimal** drückt. Die **Spiegelblinker** bestätigen den Befehl. Keine App, kein GSM-Modul, kein Eingriff in Kabelbäume: nur ein ESP32, ein CAN-Transceiver und ein Spannungswandler.
+🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
-> ⚠️ **Inoffizielles Hobbyprojekt, Benutzung auf eigene Gefahr.** Nicht mit Volvo oder einem Heizungshersteller verbunden. Das Gerät sendet Botschaften auf den CAN-Bus des Fahrzeugs. Bitte vorher [HAFTUNGSAUSSCHLUSS.md](HAFTUNGSAUSSCHLUSS.md) lesen. **Standheizung nie in geschlossenen Räumen (Kohlenmonoxid!) und nie über brennbarem Untergrund betreiben (Brandgefahr).**
+A small device on the OBD port starts and stops the factory-fitted fuel-operated parking heater when you press the **light button on the original key fob twice**. The **mirror indicators** confirm the command. No app, no GSM module, no cutting into the wiring loom: just an ESP32, a CAN transceiver and a buck converter.
 
-![Funktionsablauf](docs/bilder/funktionsablauf.svg)
+> ⚠️ **Unofficial hobby project, use at your own risk.** Not affiliated with Volvo or any heater manufacturer. The device sends messages on the vehicle's CAN bus. Please read [DISCLAIMER.md](DISCLAIMER.md) first. **Never run the heater in an enclosed space (carbon monoxide!) or above flammable ground (fire hazard).**
 
-## So funktioniert es
-1. Lampentaste am Schlüssel **2× innerhalb von 3 s** drücken. Das Auto (CEM) weckt den Komfort-Bus und meldet den Tastendruck.
-2. Der ESP32 erkennt den Doppeldruck und quittiert sofort über die Spiegelblinker: **4× kurz = Start**, **2× lang = Stopp**.
-3. Er sendet den Start- bzw. Stoppbefehl so, wie ihn sonst das Menü im Kombiinstrument schickt.
-4. Ob gestartet oder gestoppt wird, entscheidet der aktuelle Heizungsstatus.
+![How it works](docs/images/how-it-works.svg)
 
-Ein einzelner Druck auf die Lampentaste bleibt ganz normal das Umfeldlicht.
+## How it works
+1. Press the light button on the key fob **twice within 3 s**. The car (CEM) wakes the comfort bus and reports the button press.
+2. The ESP32 detects the double press and immediately confirms via the mirror indicators: **4× short = start**, **2× long = stop**.
+3. It sends the start or stop command just like the heater menu in the instrument cluster does.
+4. Whether it starts or stops depends on the current heater status.
 
-Weitere Funktionen der Firmware: Laufzeitbegrenzung (Standard 40 min), Schlafmodus bei ruhendem Bus, optionaler Unterspannungsschutz, kleine Weboberfläche mit Status, Start/Stopp und Firmware-Update über WLAN.
+A single press of the light button still works as the normal approach light.
 
-> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.0.11 mit Schlafmodus läuft im Testbetrieb an einem Fahrzeug, ein Langzeittest steht noch aus.
+Further firmware features: run-time limit (default 40 min), sleep mode while the bus is idle, optional low-battery protection, and a small web interface with status, start/stop and firmware update over Wi-Fi.
 
-## Kompatibilität
+> **Status:** The CAN messages and key-fob operation are proven on the car. The lean firmware v1.0.11 with sleep mode is in trial use on one car; a long-term test is still pending.
+
+## Compatibility
 | | |
 |---|---|
-| **Getestet** | Volvo XC70, Baujahr 2008, mit Keyless, werkseitige Standheizung mit Menü im Kombiinstrument |
-| **Ungetestet** | alle anderen Modelle, Baujahre, Ausstattungen und Heizungstypen |
+| **Tested** | Volvo XC70, model year 2008, keyless entry, factory parking heater controlled from the instrument cluster menu |
+| **Untested** | all other models, model years, trim levels and heater types |
 
-Wenn du es an einem anderen Fahrzeug ausprobierst, freuen wir uns über eine Rückmeldung (Issue) mit Modell, Baujahr und Ergebnis.
+If you try it on another car, please report back (open an issue) with model, year and result.
 
-## Inhalt
-| Ordner / Datei | Inhalt |
+## Contents
+| Folder / file | Content |
 |---|---|
-| [docs/hardware.md](docs/hardware.md) | **Bauplan:** Teileliste, Verdrahtungsplan, Schritt-für-Schritt-Anleitung, Erfahrungen |
-| [docs/can-botschaften.md](docs/can-botschaften.md) | Alle gefundenen CAN-Botschaften mit Bedeutung |
-| [docs/arduino-ide.md](docs/arduino-ide.md) | Firmware mit der Arduino IDE aufspielen |
-| [docs/selbst-sniffen.md](docs/selbst-sniffen.md) | Wie man Botschaften am eigenen Auto findet |
-| [firmware/](firmware/) | Firmware für den ESP32 (Arduino-Sketch `Volvo_XC70_Standheizung`) |
-| [HAFTUNGSAUSSCHLUSS.md](HAFTUNGSAUSSCHLUSS.md) | Haftung, Sicherheit, Garantie |
+| [docs/en/hardware.md](docs/en/hardware.md) | **Build guide:** parts list, wiring diagram, step-by-step instructions, lessons learned |
+| [docs/en/can-messages.md](docs/en/can-messages.md) | All CAN messages found and what they mean |
+| [docs/en/arduino-ide.md](docs/en/arduino-ide.md) | Flashing the firmware with the Arduino IDE |
+| [docs/en/sniffing.md](docs/en/sniffing.md) | How to find messages on your own car |
+| [firmware/](firmware/README.md) | ESP32 firmware (Arduino sketch `Volvo_XC70_Standheizung`) |
+| [DISCLAIMER.md](DISCLAIMER.md) | Liability, safety, warranty |
 
-## Firmware herunterladen
-Die Firmware wird bei jeder Änderung automatisch von GitHub Actions kompiliert. Fertige `.bin`-Dateien hängen an den [Releases](../../releases). Selbst kompilieren mit der Arduino IDE: [docs/arduino-ide.md](docs/arduino-ide.md).
+## Download the firmware
+Every change is compiled automatically by GitHub Actions. Ready-made `.bin` files are attached to the [releases](https://github.com/hanneshoerti/Volvo-XC70-Standheizung-CAN/releases). To compile it yourself with the Arduino IDE, see [docs/en/arduino-ide.md](docs/en/arduino-ide.md).
 
-## Hardware in Kürze
-![Verdrahtungsplan](docs/bilder/verdrahtung.svg)
+## Hardware at a glance
+![Wiring diagram](docs/images/wiring.svg)
 
-- **ESP32 D1 Mini**, Versorgung 5 V an VCC
-- **SN65HVD230**-Modul (WCMCU-230), **120-Ω-Widerstand R2 auslöten**
+- **ESP32 D1 Mini**, powered with 5 V on VCC
+- **SN65HVD230** module (WCMCU-230), **remove the 120 Ω resistor R2**
 - CTX → GPIO 5, CRX → GPIO 4, 3V3, GND
-- CANH → OBD **Pin 3**, CANL → OBD **Pin 11** (MS-CAN, 125 kbit/s)
-- **Step-Down 12 → 5 V** an OBD **Pin 16** (Dauerplus, mit Sicherung), GND an **Pin 4/5**
-- Elko **470–1000 µF** am 5-V-Ausgang, **100 µF** am ESP32
+- CANH → OBD **pin 3**, CANL → OBD **pin 11** (MS-CAN, 125 kbit/s)
+- **Buck converter 12 → 5 V** on OBD **pin 16** (permanent +12 V, with fuse), GND on **pins 4/5**
+- Electrolytic capacitor **470–1000 µF** on the 5 V output, **100 µF** at the ESP32
 
-Details und Teileliste: [docs/hardware.md](docs/hardware.md).
+Details and parts list: [docs/en/hardware.md](docs/en/hardware.md).
 
-## Sicherheit der Funkverbindung
-Die Firmware öffnet ein eigenes WLAN mit Weboberfläche. **Die Standardpasswörter stehen öffentlich in diesem Repository. Bitte beim ersten Start sofort ändern!** Sonst kann jeder in WLAN-Reichweite die Heizung schalten.
+## Wi-Fi security
+The firmware opens its own Wi-Fi access point with a web interface. **The default passwords are public in this repository. Change them on first start!** Otherwise anyone within Wi-Fi range can switch the heater.
 
-## Woher stammen die Botschaften?
-Ausschließlich aus eigenen Mitschnitten am eigenen Fahrzeug (siehe [docs/selbst-sniffen.md](docs/selbst-sniffen.md)). Keine Herstellerdokumente oder -software.
+## Where do the messages come from?
+Exclusively from sniffing the author's own car (see [docs/en/sniffing.md](docs/en/sniffing.md)). No manufacturer documents or software were used.
 
-## Lizenz
-Code und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Volvo und andere genannte Marken gehören ihren jeweiligen Inhabern und werden nur zur Beschreibung der Kompatibilität genannt.
+## License
+Code and documentation are licensed under the [MIT License](LICENSE). Volvo and other brands mentioned belong to their respective owners and are used only to describe compatibility.

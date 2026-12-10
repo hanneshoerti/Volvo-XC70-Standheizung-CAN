@@ -1,117 +1,100 @@
-# Firmware: Volvo XC70 Standheizung (v1.0.11)
+# Firmware: Volvo XC70 parking heater (v1.0.11)
 
-Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
+🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
-> ⚠️ **Stand v1.0.11: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-## Bedienung
-| Aktion | Wirkung |
+> ⚠️ **Status v1.0.11: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+
+## Operation
+| Action | Result |
 |---|---|
-| Lampentaste am Schlüssel **2× in 3 s** | Heizung an bzw. aus |
-| Quittung **4× kurz** | Start wird gesendet |
-| Quittung **2× lang** | Stopp wird gesendet |
-| Quittung **6× ganz kurz** | Start abgelehnt, Batterie zu schwach (nur mit Spannungsmessung) |
+| Light button on the key fob **2× within 3 s** | heater on or off |
+| Confirmation **4× short** | start is being sent |
+| Confirmation **2× long** | stop is being sent |
+| Confirmation **6× very short** | start refused, battery too low (only with voltage measurement) |
 
-Start oder Stopp: Innerhalb von 3 min nach dem eigenen letzten Befehl zählt dieser, sonst der Status 470. Byte 7 ist ein Bitfeld, ausgewertet wird das untere Nibble (x8 = aus, x9 = startet, xA/xD = läuft; 48 zählt also als aus).
-Nach dem Aufwecken des Busses (z. B. durch die Schlüsseltaste) wartet die Firmware, bis der Bus mindestens 2 s wach ist
-und das Heizungs-Steuergerät sich mit 470 gemeldet hat (max. 8 s), und sendet erst dann den Start. Der Start wird immer
-mehrfach gesendet: 2. Paket nach 2,5 s, 3. Paket nach weiteren 6 s, solange 470 nicht „startet/läuft“ meldet. Die Quittung per Blinker kommt sofort, der Startbefehl erst nach dem Blinken.
-Ist das Kombiinstrument wach, sendet es selbst zyklisch 0B0. Die Firmware übernimmt dann dessen Lebenszeichen, sendet direkt
-nach einem DIM-Frame und ohne automatische Wiederholung, damit es keine Kollisionen (BUS-OFF) gibt.
-Die Blinker bekommen nach jedem Blinken 15× 88 + 5× 08. Startet der ESP mitten im Blinken neu, schickt er sofort die Aus-Sequenz.
+Start or stop: within 3 min of its own last command, the firmware goes by that command; otherwise by status message 470. Byte 7 is a bit field and only the lower nibble is evaluated (x8 = off, x9 = starting, xA/xD = running; so 48 counts as off).
+After the bus has been woken (e.g. by the key-fob button), the firmware waits until the bus has been awake for at least 2 s and the heater control unit has reported via 470 (8 s max), and only then sends the start. The start is always sent several times: a 2nd burst after 2.5 s and a 3rd after another 6 s, as long as 470 does not report "starting/running". The mirror indicators confirm immediately; the start command follows after the blinking.
+When the instrument cluster is awake it sends 0B0 cyclically itself. The firmware then copies its alive counter and transmits right after a DIM frame without automatic retransmission, to avoid collisions (BUS-OFF).
+After every blink sequence the indicators receive 15× 88 + 5× 08. If the ESP reboots in the middle of blinking, it sends the off sequence immediately.
 
-## Weboberfläche
-WLAN **XC70-Heizung**, Standardpasswort `volvoxc70` (**bitte ändern!**), Browser **http://192.168.4.1**
-- Heizungsstatus (470), Start/Stopp, letztes Ergebnis, Restzeit der Laufzeitgrenze, Batteriespannung, Ereignisliste
-- Einstellungen, Firmware-Update (.bin hochladen), Neustart, Knopf „WLAN 30 min an lassen“
+## Web interface
+Wi-Fi **XC70-Heizung**, default password `volvoxc70` (**please change!**), browser **http://192.168.4.1**
+- Heater status (470), start/stop, last result, remaining run time, battery voltage, event list
+- Settings, firmware update (upload .bin), reboot, "keep Wi-Fi on for 30 min" button
 
-## Wann ist das WLAN an?
-WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher (ab v1.0.7):
-1. **5 min nach dem Einstecken / Neustart.** Verbindet sich niemand, geht es aus.
-2. **Solange ein Gerät mit dem Access Point verbunden ist** bzw. die Seite benutzt wird (jeder Aufruf hält es 3 min an),
-   Knopf „WLAN 30 min“ für längere Arbeiten (Update).
-3. **10 min nach jedem Heizungsbefehl** (Schlüssel oder Web), damit man im Ereignis-Log nachsehen kann.
-4. Optional **bei Busaktivität + Nachlauf** (Einstellung, Standard 0 = aus). Vorsicht: Mit gesetztem Heizungs-Timer weckt
-   das CEM den Bus jede Minute, das WLAN wäre dann praktisch dauernd an.
+## When is Wi-Fi on?
+Wi-Fi draws about 80–120 mA, which does not suit permanent operation. Therefore (from v1.0.7):
+1. **For 5 min after power-up / reboot.** If nobody connects, it switches off.
+2. **As long as a device is connected to the access point** or the page is in use (every request keeps it on for 3 min); "Wi-Fi 30 min" button for longer sessions (updates).
+3. **For 10 min after every heater command** (key fob or web), so you can check the event log.
+4. Optionally **while the bus is active + run-on time** (setting, default 0 = off). Caution: with the heater timer set, the CEM wakes the bus every minute, so Wi-Fi would be on practically all the time.
 
-Danach ist der ESP nicht mehr per WLAN erreichbar, auch nicht übers Heim-WLAN. Zum Ändern oder Updaten: kurz ausstecken.
-Ohne WLAN läuft die CPU mit 80 statt 160 MHz.
+After that the ESP can no longer be reached via Wi-Fi, not even via a home network. To change settings or update: unplug it briefly.
+Without Wi-Fi the CPU runs at 80 instead of 160 MHz.
 
-## Warum Leichtschlaf statt Tiefschlaf?
-- Aus dem **Tiefschlaf** bootet der ESP32 neu (ca. 250–400 ms). Die Lampentaste kommt aber schon ~60 ms nach dem Wecken
-  des Busses. Der erste Druck würde regelmäßig verpasst.
-- Im **Leichtschlaf** wacht er bei der ersten Flanke an CRX in ~1 ms auf, alles im RAM bleibt erhalten (letzter Befehl,
-  Ereignisliste, Laufzeitgrenze). Der Chip braucht dabei ca. 0,8 mA statt ~0,01 mA.
-- Der Unterschied ist unerheblich, weil andere Bauteile mehr ziehen (siehe Ruhestrom). Außerdem kann GPIO5 (CTX) im
-  Leichtschlaf sicher auf High gehalten werden; im Tiefschlaf ist das bei diesem Pin heikel (dominanter Pegel = Bus gestört).
+## Why light sleep instead of deep sleep?
+- From **deep sleep** the ESP32 reboots (about 250–400 ms). But the light button message arrives only ~60 ms after the bus wakes up. The first press would regularly be missed.
+- In **light sleep** it wakes on the first edge at CRX in ~1 ms, and everything in RAM is kept (last command, event list, run-time limit). The chip draws about 0.8 mA instead of ~0.01 mA.
+- The difference is negligible because other parts draw more (see quiescent current). In addition, GPIO5 (CTX) can be held high safely in light sleep; in deep sleep this is tricky on that pin (dominant level = disturbed bus).
 
-## Ruhestrom (Schätzung, bitte nachmessen)
-| Verbraucher | ca. |
+## Quiescent current (estimate, please measure)
+| Consumer | approx. |
 |---|---|
-| ESP32 im Leichtschlaf | 0,8 mA |
+| ESP32 in light sleep | 0.8 mA |
 | SN65HVD230 normal | ~10 mA (!) |
-| SN65HVD230 im Standby (Rs high) | ~0,4 mA |
-| Spannungsregler auf dem Board, Step-Down | 0,1–5 mA je nach Typ |
+| SN65HVD230 in standby (Rs high) | ~0.4 mA |
+| Voltage regulator on the board, buck converter | 0.1–5 mA depending on type |
 
-Ohne Umbau ist der Transceiver der größte Verbraucher. Das sind bei 12 V grob 4–6 mA, also ca. 100–150 mAh am Tag.
-Für ein paar Tage Standzeit unkritisch, über Wochen merklich.
-**Optionaler Umbau:** Rs (Pin 8 des SN65HVD230) mit einem freien GPIO verbinden (z. B. GPIO16) und in `config.h`
-`#define PIN_CAN_RS 16` setzen. Auf dem WCMCU-230 liegt Rs über die Platine an GND, die Verbindung muss getrennt werden
-(vorher mit Durchgangsprüfer schauen). Im Standby bleibt laut TI-Datenblatt der Empfänger aktiv, das Wecken über CRX
-sollte also weiter gehen. Bitte nach dem Umbau testen.
-Ein Step-Down mit kleinem Eigenverbrauch (z. B. MP1584 statt LM2596) hilft auch.
+Without modification the transceiver is the largest consumer. At 12 V that is roughly 4–6 mA, i.e. about 100–150 mAh per day. Not critical for a few days parked, noticeable over weeks.
+**Optional modification:** connect Rs (pin 8 of the SN65HVD230) to a free GPIO (e.g. GPIO16) and set `#define PIN_CAN_RS 16` in `config.h`. On the WCMCU-230, Rs is tied to GND on the board; that connection must be cut (check with a continuity tester first). According to the TI datasheet the receiver stays active in standby, so waking via CRX should still work. Please test after the modification.
+A buck converter with low self-consumption (e.g. MP1584 instead of LM2596) also helps.
 
-## Spannungsmessung / Unterspannungsschutz (optional)
-Ohne Messung läuft alles, nur der Schutz fehlt. Die Heizung selbst schaltet bei ca. 10,5 V ab, das ist für die Batterie spät.
-Schaltung, OBD Pin 16 (Dauerplus) nach GPIO36 (beschriftet SVP / VP):
+## Voltage measurement / low-battery protection (optional)
+Everything works without it; only the protection is missing. The heater itself switches off at about 10.5 V, which is late for the battery.
+Circuit from OBD pin 16 (permanent +12 V) to GPIO36 (labelled SVP / VP):
 ```
 +12 V (OBD 16) ──[100 kΩ]──┬── GPIO36
                            ├──[22 kΩ]── GND
                            └──[100 nF]── GND
 ```
-Bei 15 V liegen am Pin 2,7 V (Messbereich bis ca. 3,1 V). Der Teiler zieht ca. 0,1 mA.
-Danach im Web „Spannungsmessung ist verdrahtet“ ankreuzen, mit dem Multimeter an der Batterie messen und den Wert
-unter „Kalibrieren“ eintragen.
-- **Start** nur ab 11,8 V (einstellbar), gilt für Schlüssel und Web.
-- **Stopp**, wenn die Heizung läuft und die Spannung 60 s unter 11,3 V liegt. Die ersten 2 min nach einem eigenen Start
-  (Glühstift) werden ignoriert.
+At 15 V the pin sees 2.7 V (measuring range up to about 3.1 V). The divider draws about 0.1 mA.
+Then tick "voltage measurement is wired" in the web interface, measure at the battery with a multimeter and enter the value under "calibrate".
+- **Start** only from 11.8 V (adjustable), applies to key fob and web.
+- **Stop** when the heater is running and the voltage stays below 11.3 V for 60 s. The first 2 min after a start of its own (glow plug) are ignored.
 
-## Laufzeitbegrenzung
-Eigene Starts (Schlüssel/Web), die die Heizung über 470 bestätigt hat, werden nach **40 min** (einstellbar, 0 = aus) gestoppt. Starts über den Timer im Auto
-bleiben unberührt. Meldet 470 vorher „aus“, endet die Überwachung.
+## Run-time limit
+Starts of its own (key fob/web) that the heater has confirmed via 470 are stopped after **40 min** (adjustable, 0 = off). Starts by the car's built-in timer are not affected. If 470 reports "off" earlier, monitoring ends.
 
-## Hardware-Hinweise
-- **Elko** 470–1000 µF (16 V) + 100 nF direkt an 5 V/GND des D1 Mini. Beim Einschalten des WLANs gibt es Stromspitzen,
-  sonst Brownout-Neustarts (stehen im Web unter „Letzter Neustart“).
-- Verkabelung wie beim Sniffer: CTX = GPIO5, CRX = GPIO4, CANH = OBD 3, CANL = OBD 11, R2 (120 Ω) ausgelötet.
+## Hardware notes
+- **Electrolytic capacitor** 470–1000 µF (16 V) + 100 nF directly at 5 V/GND of the D1 Mini. Switching Wi-Fi on causes current peaks, otherwise brownout resets occur (shown in the web interface under "last reset").
+- Wiring: CTX = GPIO5, CRX = GPIO4, CANH = OBD 3, CANL = OBD 11, R2 (120 Ω) removed. See [docs/en/hardware.md](../docs/en/hardware.md).
 
 ## Arduino IDE
-Ausführliche Anleitung: [docs/arduino-ide.md](../docs/arduino-ide.md).
-- Board: **ESP32 Dev Module** (oder „WEMOS D1 MINI ESP32“), esp32-Core 3.x von Espressif
+Detailed guide: [docs/en/arduino-ide.md](../docs/en/arduino-ide.md).
+- Board: **ESP32 Dev Module** (or "WEMOS D1 MINI ESP32"), esp32 core 3.x by Espressif
 - Partition Scheme: **Minimal SPIFFS (1.9MB APP with OTA)**
-- Bibliotheken : **ESP Async WebServer** und **Async TCP**, beide von **ESP32Async**.
-  ArduinoJson wird nicht gebraucht.
-- Ordner `Volvo_XC70_Standheizung` in den Sketchbook-Ordner kopieren, `Volvo_XC70_Standheizung.ino` öffnen, hochladen.
-- Update später: Sketch → Kompilierte Binärdatei exportieren → `.bin` im Web hochladen.
+- Libraries: **ESP Async WebServer** and **Async TCP**, both by **ESP32Async**. ArduinoJson is not needed.
+- Copy the folder `Volvo_XC70_Standheizung` into your sketchbook folder, open `Volvo_XC70_Standheizung.ino`, upload.
+- Later updates: Sketch → Export Compiled Binary → upload the `.bin` in the web interface.
 
-## Diagnose
-- **http://<IP>/ping**: reine Textseite (Version, Laufzeit, Neustart-Grund, WLAN-Signal RSSI, Bus, WLAN-Restzeit).
-- Hängt die Seite: erst /ping aufrufen (auch vom Handy), dann melden, was kommt.
-- Seit v1.0.2: Nach jedem Software-Neustart (OTA, Neustart-Knopf) wird die gespeicherte Funk-Kalibrierung gelöscht
-  und beim WLAN-Start neu kalibriert, wie nach dem Einschalten.
+## Diagnostics
+- **http://<IP>/ping**: plain text page (version, uptime, reset reason, Wi-Fi signal RSSI, bus, remaining Wi-Fi time).
+- If the page hangs: open /ping first (also from a phone) and report what it shows.
+- Since v1.0.2: after every software reboot (OTA, reboot button) the stored RF calibration is erased and redone when Wi-Fi starts, just like after power-up.
 
-## Bekannte offene Punkte
-- Noch nicht im Auto getestet: Leichtschlaf + Wecken, Wieder-Einschalten des WLANs nach dem Schlaf.
-- Schutz gegen Dauer-Wecken: Wacht der ESP 5× hintereinander ohne echten Frame auf (z. B. Störung an CRX),
-  weckt er nur noch alle 60 s per Timer, bis wieder Frames kommen.
+## Known open points
+- Long-term test (quiescent current, light sleep over weeks) still pending.
+- Protection against constant wake-ups: if the ESP wakes 5 times in a row without a real frame (e.g. interference on CRX), it only wakes every 60 s by timer until frames arrive again.
 
-## Dateien
-| Datei | Inhalt |
+## Files
+| File | Content |
 |---|---|
-| `config.h` | Pins, CAN-IDs, Zeiten, Standardwerte |
-| `can_ctrl.*` | CAN-Empfang, Lampentaste, Start/Stopp, Blinker |
-| `power.*` | Spannungsmessung, Leichtschlaf |
-| `web.*`, `web_page.h` | Weboberfläche (asynchroner Server), Firmware-Update |
-| `web/index.html`, `web/embed_html.py` | Quelle der Seite; nach Änderung `python3 web/embed_html.py` |
-| `settings.*` | Einstellungen im Flash |
-| `evlog.*` | Ereignisliste (RAM) + serielle Ausgabe 115200 Baud |
+| `config.h` | pins, CAN IDs, timings, defaults |
+| `can_ctrl.*` | CAN reception, light button, start/stop, indicators |
+| `power.*` | voltage measurement, light sleep |
+| `web.*`, `web_page.h` | web interface (async server), firmware update |
+| `web/index.html`, `web/embed_html.py` | page source; after a change run `python3 web/embed_html.py` |
+| `settings.*` | settings in flash |
+| `evlog.*` | event list (RAM) + serial output 115200 baud |

@@ -1,5 +1,7 @@
 # Gefundene CAN-Botschaften (Volvo XC70, 2008)
 
+🇬🇧 [English](../en/can-messages.md) · 🇩🇪 **Deutsch**
+
 Alle Botschaften wurden durch eigenes Mitschneiden am eigenen Fahrzeug beobachtet.
 **Getestet nur an einem XC70, Baujahr 2008, mit Keyless.** Andere Modelle, Baujahre und Heizungstypen sind ungetestet.
 
@@ -11,7 +13,7 @@ Alle Botschaften wurden durch eigenes Mitschneiden am eigenen Fahrzeug beobachte
 | IDs | 11 Bit (Standard-Frames), immer 8 Datenbytes |
 | Zählweise | **Byte 1 bis Byte 8** (Byte 1 = erstes Datenbyte) |
 
-![Funktionsablauf](bilder/funktionsablauf.svg)
+![Funktionsablauf](../bilder/funktionsablauf.svg)
 
 ## Übersicht
 
@@ -62,11 +64,11 @@ Muster der Firmware: **4× kurz** (250 ms an, 250 ms aus) = Start, **2× lang** 
 - Beim Druck auf die Lampentaste weckt das CEM den Bus selbst. `180` folgt nur rund 60 ms nach `501`.
 - Der eingebaute Heizungs-Timer sendet **kein** `0B0`. Hier weckt das Heizungssteuergerät den Bus selbst (`4FF`, dann Knoten `509`).
 
-**Weck-Sequenz der Firmware**, wenn der Bus schläft:
-1. Den ersten `0B0`-Frame senden. Der CAN-Controller wiederholt ihn automatisch, bis ein Steuergerät ihn quittiert. Das weckt den Bus.
-2. Warten, bis Frames von anderen Steuergeräten kommen (maximal 3 s, sonst Abbruch).
-3. 500 ms warten, bis alle Steuergeräte bereit sind.
-4. Die 20× `0B0` senden.
+**Weck- und Startablauf der Firmware** (ab v1.0.11):
+1. Schläft der Bus, sendet die Firmware einen ersten Frame. Der CAN-Controller wiederholt ihn automatisch, bis ein Steuergerät ihn quittiert. Das weckt den Bus.
+2. Sie wartet, bis der Bus mindestens 2 s wach ist **und** sich das Heizungssteuergerät mit `470` gemeldet hat (maximal 8 s).
+3. Dann sendet sie den Start (20× `0B0`, 50-ms-Takt). Ein zweites Paket folgt nach 2,5 s, ein drittes nach weiteren 6 s, solange `470` nicht „startet/läuft“ meldet.
+4. Beim Start per Schlüssel blinken zuerst die Spiegelblinker, der Startbefehl folgt erst danach.
 
 Getestet: Start bei schlafendem Bus und abgesperrtem Fahrzeug funktioniert, das Auto bleibt dabei dunkel.
 

@@ -1,4 +1,6 @@
-# Haftungsausschluss / Disclaimer
+# Haftungsausschluss
+
+🇬🇧 [English](DISCLAIMER.md) · 🇩🇪 **Deutsch**
 
 **Bitte vor dem Nachbau vollständig lesen.**
 
@@ -32,7 +34,3 @@ Eingriffe in die Fahrzeugelektronik können Ansprüche aus Gewährleistung, Hers
 ## Keine Rechtsberatung
 Diese Hinweise sind keine Rechtsberatung. Die rechtliche Lage (z. B. Zulassung, Betriebserlaubnis, Versicherung) kann je nach Land unterschiedlich sein.
 
----
-
-### English summary
-This is an unofficial hobby project, not affiliated with or endorsed by Volvo Car Corporation or any heater manufacturer. Trademarks are used for descriptive purposes only. Building and using it is **entirely at your own risk**: the device sends messages on the vehicle's CAN bus and may cause malfunctions, fault codes, a drained battery or damage. Tested on one vehicle only (Volvo XC70, 2008, keyless). All CAN messages were found by sniffing the author's own car; no manufacturer documents or software were used. Never run a fuel-operated heater in an enclosed space (carbon monoxide) or above flammable material (fire hazard). Provided "as is" without any warranty, see [LICENSE](LICENSE). This is not legal advice.

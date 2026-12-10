@@ -1,6 +1,8 @@
 # Hardware und Bauplan
 
-![Verdrahtungsplan](bilder/verdrahtung.svg)
+🇬🇧 [English](../en/hardware.md) · 🇩🇪 **Deutsch**
+
+![Verdrahtungsplan](../bilder/verdrahtung.svg)
 
 ## Teileliste
 
@@ -32,7 +34,7 @@
 | C1 470–1000 µF | zwischen 5 V (+) und GND am Step-Down-Ausgang |
 | C2 100 µF | zwischen 3V3 (+) und GND am ESP32 |
 
-![OBD-Belegung](bilder/obd-belegung.svg)
+![OBD-Belegung](../bilder/obd-belegung.svg)
 
 Die Pinnummern sind meist klein auf der Buchse bzw. dem Stecker eingeprägt. Vor dem ersten Einstecken mit dem Multimeter prüfen: Pin 16 gegen Pin 4 ≈ 12 V.
 
@@ -46,14 +48,14 @@ Die Pinnummern sind meist klein auf der Buchse bzw. dem Stecker eingeprägt. Vor
 7. Alles isolieren (Schrumpfschlauch), in ein Gehäuse packen, einstecken und testen.
 
 ## Optionale Erweiterungen
-Beides ist in [firmware/README.md](../firmware/README.md) genauer beschrieben.
+Beides ist in [firmware/README.md](../../firmware/README.de.md) genauer beschrieben.
 - **Spannungsmessung / Unterspannungsschutz:** Spannungsteiler von OBD Pin 16 an GPIO 36 (100 kΩ nach +12 V, 22 kΩ nach GND, 100 nF nach GND). Dann startet die Heizung nur bei ausreichend geladener Batterie und wird bei Unterspannung gestoppt.
 - **Weniger Ruhestrom:** Rs (Pin 8) des SN65HVD230 an einen freien GPIO (z. B. GPIO 16) legen, damit der Transceiver im Schlaf in den Standby geht. Auf dem WCMCU-230 muss dafür eine Leiterbahn getrennt werden. Ungetestet.
 
 ## Erfahrungen aus dem Bau
 - **MCP2515 mit TJA1050 hat nicht zuverlässig funktioniert.** Der TJA1050 ist ein 5-V-Transceiver, der ESP32 arbeitet mit 3,3 V. Die Pegel passten nicht sauber zusammen, der Empfang war unzuverlässig. Deshalb nutzt das Projekt den **im ESP32 eingebauten CAN-Controller (TWAI)** mit dem 3,3-V-Transceiver SN65HVD230. Das braucht weniger Teile, keine SPI-Verbindung und keine Zusatzbibliothek.
 - **Neustarts beim Aufwachen des Autos:** Wenn das Auto aufwacht, bricht die Spannung kurz ein. Ohne Elkos startete der ESP32 dabei gelegentlich neu (Neustart-Grund „Watchdog“). Die beiden Elkos C1 und C2 haben das behoben. Der Wandler sollte mindestens 500 mA liefern, das WLAN zieht kurze Spitzen über 300 mA.
-- **Ruhestrom:** Pin 16 ist Dauerplus. Ein ESP32 mit aktivem WLAN zieht etwa 100 mA, das sind rund 2,4 Ah pro Tag. Für den Dauerbetrieb ist deshalb die stromsparende Firmware mit Schlafmodus gedacht (siehe [firmware/](../firmware/)). Ein Gerät ohne Schlafmodus nicht tagelang stecken lassen.
+- **Ruhestrom:** Pin 16 ist Dauerplus. Ein ESP32 mit aktivem WLAN zieht etwa 100 mA, das sind rund 2,4 Ah pro Tag. Für den Dauerbetrieb ist deshalb die stromsparende Firmware mit Schlafmodus gedacht (siehe [firmware/](../../firmware/README.de.md)). Ein Gerät ohne Schlafmodus nicht tagelang stecken lassen.
 - **Nur MS-CAN anschließen.** Die Pins 6 und 14 (HS-CAN, Motor und Getriebe) werden nicht gebraucht und sollten nicht angeschlossen werden.
 
 ## Kompatibilität
