@@ -18,7 +18,7 @@ A single press of the light button still works as the normal approach light.
 
 Further firmware features: run-time limit (default 40 min), sleep mode while the bus is idle, optional low-battery protection, and a small web interface with status, start/stop and firmware update over Wi-Fi.
 
-> **Status:** The CAN messages and key-fob operation are proven on the car. The lean firmware v1.1.2 with sleep mode is in trial use on one car; a long-term test is still pending.
+> **Status:** The CAN messages and key-fob operation are proven on the car. The lean firmware v1.1.3 with sleep mode is in trial use on one car; a long-term test is still pending.
 
 ## Web interface
 <img src="docs/images/webui-en.png" width="360" alt="Web interface (example data)">

@@ -1,5 +1,5 @@
 // ============================================================
-//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.2
+//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.3
 //  (the version number lives in config.h: FW_VERSION; it is printed on the
 //   serial port at start-up and shown at the top of the web page)
 // ============================================================
@@ -21,6 +21,7 @@
 #include <WiFi.h>
 #include <esp_system.h>
 #include <esp_phy_init.h>
+#include <esp_wifi.h>
 #include "config.h"
 #include "settings.h"
 #include "evlog.h"
@@ -81,11 +82,20 @@ static void wifiStart() {
   evlog(L("WLAN an (\"%s\", http://%s)", "Wi-Fi on (\"%s\", http://%s)"), settings.apSsid.c_str(), WiFi.softAPIP().toString().c_str());
 }
 
+// Switch Wi-Fi off completely. Auto-reconnect for the home Wi-Fi must be disabled FIRST: otherwise
+// the Arduino core reacts to the disconnect event by connecting to the home Wi-Fi again, and the
+// ESP stays reachable (even during light sleep) although the log says "Wi-Fi off".
+static void wifiRadioOff() {
+  WiFi.setAutoReconnect(false);
+  WiFi.disconnect(true, false);
+  WiFi.softAPdisconnect(true);
+  WiFi.mode(WIFI_OFF);
+  esp_wifi_stop();   // make sure the radio is really off
+}
+
 static void wifiStop() {
   webStop();
-  WiFi.softAPdisconnect(true);
-  WiFi.disconnect(true);
-  WiFi.mode(WIFI_OFF);
+  wifiRadioOff();
   setCpuFrequencyMhz(CPU_MHZ_IDLE);
   wifiOn = false;
   led(false);
@@ -145,6 +155,12 @@ static void maybeSleep() {
   bool gpioWake = noFrameWakes < NOFRAME_WAKES_MAX;
   if (noFrameWakes == NOFRAME_WAKES_MAX) evlog(L("Mehrfach ohne Busverkehr aufgewacht - wecke nur noch alle %d s", "Woke up repeatedly without bus traffic - now waking only every %d s"), NOFRAME_SLEEP_S);
 
+  // Safety check before sleeping: Wi-Fi must really be off (see wifiRadioOff)
+  if (WiFi.getMode() != WIFI_OFF) {
+    evlog(L("WLAN war trotz 'aus' noch aktiv (Modus %d) - schalte erneut ab", "Wi-Fi was still active despite 'off' (mode %d) - switching off again"), (int)WiFi.getMode());
+    wifiRadioOff();
+    return;
+  }
   Serial.println("Sleeping...");
   uint32_t slept = powerSleep(gpioWake, gpioWake ? 0 : NOFRAME_SLEEP_S);
   sleepCount++;
