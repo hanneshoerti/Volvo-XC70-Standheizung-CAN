@@ -1,5 +1,5 @@
 // ============================================================
-//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.4
+//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.5
 //  (the version number lives in config.h: FW_VERSION; it is printed on the
 //   serial port at start-up and shown at the top of the web page)
 // ============================================================
@@ -147,6 +147,23 @@ static void supervise() {
 static void maybeSleep() {
   uint32_t now = millis();
   if (hi.busAwake || canBusy() || wifiWanted || wifiOn || webBusy()) return;
+
+  // While a heater run started by us is active, the ESP stays awake (no light sleep).
+  // Observation in testing: with the ESP awake the heater ran through, after a key start with the
+  // ESP sleeping it switched off again by itself. Costs only a few mA compared to the heater itself.
+  // Ends when 470 reports "off", at the run-time limit, or at the latest after AWAKE_HEATER_MAX_MIN.
+  static bool heaterAwakeLogged = false;
+  if (hi.ownRun && now - hi.lastCmdMs < AWAKE_HEATER_MAX_MIN * 60000UL) {
+    if (!heaterAwakeLogged) {
+      heaterAwakeLogged = true;
+      evlog(L("Heizung laeuft (eigener Start) - ESP bleibt wach statt zu schlafen", "Heater running (own start) - ESP stays awake instead of sleeping"));
+    }
+    return;
+  }
+  if (heaterAwakeLogged) {
+    heaterAwakeLogged = false;
+    evlog(L("Heizungslauf beendet - ESP darf wieder schlafen", "Heater run ended - ESP may sleep again"));
+  }
   if (now - awakeSinceMs < MIN_AWAKE_MS) return;
   if (hi.lastRxMs && now - hi.lastRxMs < BUS_QUIET_MS) return;
 

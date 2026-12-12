@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 parking heater (v1.1.4)
+# Firmware: Volvo XC70 parking heater (v1.1.5)
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-> ⚠️ **Status v1.1.4: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+> ⚠️ **Status v1.1.5: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## Operation
 | Action | Result |
@@ -45,6 +45,10 @@ Without Wi-Fi the CPU runs at 80 instead of 160 MHz.
 - From **deep sleep** the ESP32 reboots (about 250–400 ms). But the light button message arrives only ~60 ms after the bus wakes up. The first press would regularly be missed.
 - In **light sleep** it wakes on the first edge at CRX in ~1 ms, and everything in RAM is kept (last command, event list, run-time limit). The chip draws about 0.8 mA instead of ~0.01 mA.
 - The difference is negligible because other parts draw more (see quiescent current). In addition, GPIO5 (CTX) can be held high safely in light sleep; in deep sleep this is tricky on that pin (dominant level = disturbed bus).
+
+- **From v1.1.5:** while a heater started by the ESP is running, the ESP does **not** sleep (90 min max, or until 470 reports "off"
+  or the run-time limit applies). Background: in testing the heater kept running while the ESP was awake, but switched itself off
+  after a key-fob start when the ESP went to sleep. The few mA are negligible next to the heater.
 
 ## Quiescent current (estimate, please measure)
 | Consumer | approx. |

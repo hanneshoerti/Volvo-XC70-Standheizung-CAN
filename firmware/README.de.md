@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 Standheizung (v1.1.4)
+# Firmware: Volvo XC70 Standheizung (v1.1.5)
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.1.4: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.1.5: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -53,6 +53,10 @@ Ohne WLAN läuft die CPU mit 80 statt 160 MHz.
   Ereignisliste, Laufzeitgrenze). Der Chip braucht dabei ca. 0,8 mA statt ~0,01 mA.
 - Der Unterschied ist unerheblich, weil andere Bauteile mehr ziehen (siehe Ruhestrom). Außerdem kann GPIO5 (CTX) im
   Leichtschlaf sicher auf High gehalten werden; im Tiefschlaf ist das bei diesem Pin heikel (dominanter Pegel = Bus gestört).
+
+- **Ab v1.1.5:** Solange eine selbst gestartete Heizung läuft, schläft der ESP **nicht** (höchstens 90 min bzw. bis 470 „aus“ meldet
+  oder die Laufzeitgrenze greift). Hintergrund: Im Test lief die Heizung durch, wenn der ESP wach war, und ging nach einem
+  Schlüsselstart mit schlafendem ESP von selbst wieder aus. Die paar mA fallen neben der Heizung nicht ins Gewicht.
 
 ## Ruhestrom (Schätzung, bitte nachmessen)
 | Verbraucher | ca. |
