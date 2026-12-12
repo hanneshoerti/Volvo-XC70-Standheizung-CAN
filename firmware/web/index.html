@@ -38,6 +38,14 @@ small{color:#888}.warn{color:#f66}
 <button onclick="post('/api/blink')" data-t="blinkTest"></button>
 </div>
 <div class="card"><h2 data-t="events"></h2><div id="log"></div></div>
+<details class="card" id="fsCard" ontoggle="if(this.open)loadFiles()"><summary><h2 style="display:inline" data-t="fsTitle"></h2></summary>
+<div data-t="fsHelp" style="margin:8px 0"></div>
+<div id="fsHead" class="mono"></div>
+<table id="fsTab" class="mono"></table>
+<button onclick="post('/api/rec').then(()=>setTimeout(loadFiles,1000))" data-t="fsRec"></button>
+<button onclick="loadFiles()" data-t="fsReload"></button>
+<button onclick="if(confirm(t('fsClearQ')))post('/api/files/clear').then(()=>setTimeout(loadFiles,1500))" data-t="fsClear"></button>
+</details>
 <details class="card" id="busCard" ontoggle="if(this.open)loadBus()"><summary><h2 style="display:inline" data-t="busLive"></h2></summary>
 <div id="busHead" style="margin:8px 0"></div>
 <div><b data-t="busChanges"></b></div><div id="busEv" class="mono"></div>
@@ -76,7 +84,7 @@ de:{title:'XC70 Standheizung',heater:'Heizung',start:'Start',stop:'Stopp',lastCm
  upload:'Hochladen',reboot:'Neustart',rebootQ:'Neu starten?',noConn:'Keine Verbindung',ago:'vor ',noStatus:'Noch kein Status vom Auto',thinks:'Schalter denkt',
  running:'läuft',off:'aus',stopsIn:'stoppt in ',notActive:'nicht aktiv',notMeasured:'nicht gemessen',tooLow:'zu niedrig für Start',awake:'wach',asleep:'schläft',
  canErr:'CAN-Fehler!',failed:'fehlgeschl.',home:'Heim-WLAN',slept:'x geschlafen, ',ofTime:' % der Zeit',saved:'gespeichert',savedReboot:' - WLAN-Änderung gilt nach Neustart',
- err:'Fehler',busLive:'Bus live',busChanges:'Änderungen (0B0, 470, 180, 06C)',busIds:'Alle IDs',busFps:'Frames/s',busTotal:'gesamt',busIdle:'Bus ruhig',nameB0:'Heizungsanforderung',name470:'Heizungsstatus',name180:'Schlüssel',name6C:'Blinker',nameNM:'Netzwerk-Management',offline:'Keine Verbindung zum ESP seit ',offline2:' – die angezeigten Werte sind veraltet (WLAN des ESP aus?).',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen'},
+ err:'Fehler',busLive:'Bus live',busChanges:'Änderungen (0B0, 470, 180, 06C)',busIds:'Alle IDs',busFps:'Frames/s',busTotal:'gesamt',busIdle:'Bus ruhig',nameB0:'Heizungsanforderung',name470:'Heizungsstatus',name180:'Schlüssel',name6C:'Blinker',nameNM:'Netzwerk-Management',offline:'Keine Verbindung zum ESP seit ',offline2:' – die angezeigten Werte sind veraltet (WLAN des ESP aus?).',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen',fsTitle:'Langzeit-Log (Flash)',fsHelp:'Bleibt auch nach Neustart und Stromausfall erhalten. log.txt = alle Ereignisse, rec/… = Bus-Aufzeichnung rund um jeden Start/Stopp, jede Lichttaste und jeden Abbruch. Nach einem Fehlschlag: Dateien herunterladen und schicken.',fsRec:'Jetzt aufzeichnen (60 s)',fsReload:'Aktualisieren',fsClear:'Alles löschen',fsClearQ:'Langzeit-Log und alle Aufzeichnungen löschen?',fsNone:'Langzeit-Log nicht verfügbar (Partitionsschema mit SPIFFS wählen)',fsUsed:'belegt',fsBoot:'Start Nr.',fsNoTime:'Uhrzeit unbekannt (wird beim Öffnen der Seite übernommen)',fsPending:'Aufzeichnung läuft …',fsOpen:'ansehen',fsDl:'laden'},
 en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCmd:'Last command',limit:'Run-time limit',battery:'Battery',
  wifiLeft:'Wi-Fi left',uptime:'ESP uptime',sleep:'Sleep',lastReset:'Last reboot',wifi30:'Keep Wi-Fi on for 30 min',blinkTest:'Test: indicators',
  events:'Events',settings:'Settings',sLamp:'Lamp button 2× on the key fob toggles the heater',
@@ -87,7 +95,7 @@ en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCm
  upload:'Upload',reboot:'Reboot',rebootQ:'Reboot now?',noConn:'No connection',ago:'',noStatus:'No status from the car yet',thinks:'Switch assumes',
  running:'running',off:'off',stopsIn:'stops in ',notActive:'not active',notMeasured:'not measured',tooLow:'too low to start',awake:'awake',asleep:'asleep',
  canErr:'CAN error!',failed:'failed',home:'home Wi-Fi',slept:'x slept, ',ofTime:' % of the time',saved:'saved',savedReboot:' - Wi-Fi change applies after reboot',
- err:'Error',busLive:'Bus live',busChanges:'Changes (0B0, 470, 180, 06C)',busIds:'All IDs',busFps:'frames/s',busTotal:'total',busIdle:'bus idle',nameB0:'heater request',name470:'heater status',name180:'key fob',name6C:'indicators',nameNM:'network management',offline:'No connection to the ESP for ',offline2:' – the values shown are outdated (ESP Wi-Fi off?).',reload:' - reload the page in 15 s',upFail:'Upload failed'}};
+ err:'Error',busLive:'Bus live',busChanges:'Changes (0B0, 470, 180, 06C)',busIds:'All IDs',busFps:'frames/s',busTotal:'total',busIdle:'bus idle',nameB0:'heater request',name470:'heater status',name180:'key fob',name6C:'indicators',nameNM:'network management',offline:'No connection to the ESP for ',offline2:' – the values shown are outdated (ESP Wi-Fi off?).',reload:' - reload the page in 15 s',upFail:'Upload failed',fsTitle:'Long-term log (flash)',fsHelp:'Survives reboots and power loss. log.txt = all events, rec/… = bus recording around every start/stop, every lamp button press and every abort. After a failure: download the files and send them.',fsRec:'Record now (60 s)',fsReload:'Refresh',fsClear:'Delete all',fsClearQ:'Delete the long-term log and all recordings?',fsNone:'Long-term log not available (choose a partition scheme with SPIFFS)',fsUsed:'used',fsBoot:'boot no.',fsNoTime:'time unknown (taken over when the page is opened)',fsPending:'recording in progress …',fsOpen:'view',fsDl:'download'}};
 let lastOk=Date.now();
 let lang=localStorage.getItem('lang')||((navigator.language||'de').toLowerCase().startsWith('de')?'de':'en'),langSynced=false;
 const $=id=>document.getElementById(id);
@@ -127,6 +135,13 @@ function loadBus(){if(!$('busCard').open)return;fetch('/api/bus').then(r=>r.json
  $('busTab').innerHTML=ids.map(r=>'<tr class="'+(r.a>3?'old':'')+'"><td>'+r.id+'</td><td>'+r.d+'</td><td>'+r.n+'</td><td>'+(r.a>0?ago(r.a):'')+'</td><td>'+idName(r.id)+'</td></tr>').join('');
 }).catch(()=>{})}
 setInterval(loadBus,2000);
+function loadFiles(){fetch('/api/files').then(r=>r.json()).then(f=>{
+ if(!f.fs){$('fsHead').textContent=t('fsNone');$('fsTab').innerHTML='';return}
+ $('fsHead').textContent=t('fsBoot')+' '+f.boot+' · '+Math.round(f.used/1024)+'/'+Math.round(f.total/1024)+' KB '+t('fsUsed')+(f.time?'':' · '+t('fsNoTime'))+(f.pending?' · '+t('fsPending'):'');
+ const fs=f.files.slice().sort((a,b)=>a.n.startsWith('rec')&&b.n.startsWith('rec')?b.n.localeCompare(a.n):a.n.startsWith('rec')-b.n.startsWith('rec'));
+ $('fsTab').innerHTML=fs.map(x=>'<tr><td>'+x.n+'</td><td>'+(x.s/1024).toFixed(1)+' KB</td><td><a href="/api/file?n='+encodeURIComponent(x.n)+'" target="_blank">'+t('fsOpen')+'</a></td><td><a href="/api/file?n='+encodeURIComponent(x.n)+'&dl=1" download="'+x.n.replace('/','-')+'">'+t('fsDl')+'</a></td></tr>').join('');
+}).catch(()=>{})}
+function sendTime(){const fd=new FormData();fd.append('t',Math.floor(Date.now()/1000));fd.append('tz',-new Date().getTimezoneOffset());fetch('/api/time',{method:'POST',body:fd}).catch(()=>{})}
 function loadSet(){fetch('/api/settings').then(r=>r.json()).then(s=>{const f=$('set');
  for(const k in s){const e=f.elements[k];if(!e)continue;if(e.type=='checkbox')e.checked=s[k];else e.value=s[k]}})}
 function saveSet(){const f=$('set'),fd=new FormData();
@@ -136,5 +151,5 @@ function upload(){const f=$('fwfile').files[0];if(!f)return;const x=new XMLHttpR
  x.upload.onprogress=e=>{$('upMsg').textContent='Upload '+Math.round(e.loaded*100/e.total)+' %'};
  x.onload=()=>{$('upMsg').textContent=x.responseText+t('reload')};x.onerror=()=>{$('upMsg').textContent=t('upFail')};
  x.open('POST','/update');x.send(fd)}
-applyLang();load();loadSet();setInterval(load,2000);
+applyLang();sendTime();load();loadSet();setInterval(load,2000);
 </script></body></html>

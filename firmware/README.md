@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 parking heater (v1.1.5)
+# Firmware: Volvo XC70 parking heater (v1.1.6)
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-> ⚠️ **Status v1.1.5: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+> ⚠️ **Status v1.1.6: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## Operation
 | Action | Result |
@@ -95,9 +95,23 @@ Detailed guide: [docs/en/arduino-ide.md](../docs/en/arduino-ide.md).
 - If the page hangs: open /ping first (also from a phone) and report what it shows.
 - Since v1.0.2: after every software reboot (OTA, reboot button) the stored RF calibration is erased and redone when Wi-Fi starts, just like after power-up.
 
+## Long-term log (from v1.1.6)
+For failures you only notice later (e.g. a cold car in the morning). Stored in flash (LittleFS on the SPIFFS partition, hence the **Minimal SPIFFS** partition scheme is required) and survives reboots and power loss.
+- **log.txt / log1.txt:** every line of the event list with start number (`#12`) and time of day. The time comes from the phone once the web page has been opened; before that the time since boot is shown (`+01:23:45`).
+  Plus once per hour: how often the ESP woke up, how many of those without a frame, and the share of time asleep.
+  At about 28 KB, log.txt becomes log1.txt (the older file is dropped), so together they cover a few weeks.
+- **rec/rNNNN.txt:** bus recording around every start/stop, every light button press (even a single one), every start abort, every command from the instrument cluster menu and every BUS-OFF: from the moment the bus wakes up until 60 s after the trigger.
+  Contains: 0B0 (changes + everything the ESP sends), 470 (changes, otherwise 1×/s), all 180, 06C changes, the first frame of every other ID (shows which control units are awake) and the event lines in between.
+  The last 8 recordings are kept.
+- Web page → "Long-term log (flash)": view or download files, "Record now", "Delete all".
+- Flash is written rarely and in small chunks (at most every 3 s, before sleeping, on reboot), never during a transmit sequence.
+
+## Start abort (from v1.1.6)
+In testing, after a key-fob start the heater sometimes jumped from "starting" (79) to "off" (08) within a second, although the next start worked fine. If 470 reports "off" again within 20 s of our start (and no stop came from the instrument cluster menu), the ESP restarts the heater up to 2 more times. Log: "start abort detected – restarting".
+
 ## Known open points
 - Long-term test (quiescent current, light sleep over weeks) still pending.
-- Protection against constant wake-ups: if the ESP wakes 5 times in a row without a real frame (e.g. interference on CRX), it only wakes every 60 s by timer until frames arrive again.
+- Protection against constant wake-ups: if the ESP wakes 20 times in a row without a real frame (e.g. interference on CRX, or very short bus wake-ups), it sleeps once for 15 s on the timer only and then wakes on CAN again. Up to v1.1.5 it stayed in timer mode (every 60 s) until it happened to see bus traffic, possibly all night, so a button press in the morning could be missed.
 
 ## Files
 | File | Content |
@@ -106,6 +120,7 @@ Detailed guide: [docs/en/arduino-ide.md](../docs/en/arduino-ide.md).
 | `can_ctrl.*` | CAN reception, light button, start/stop, indicators |
 | `power.*` | voltage measurement, light sleep |
 | `busmon.*` | live bus view (/api/bus) |
+| `plog.*` | long-term log and bus recordings in flash (LittleFS) |
 | `web.*`, `web_page.h` | web interface (async server), firmware update |
 | `web/index.html`, `web/embed_html.py` | page source; after a change run `python3 web/embed_html.py` |
 | `settings.*` | settings in flash |

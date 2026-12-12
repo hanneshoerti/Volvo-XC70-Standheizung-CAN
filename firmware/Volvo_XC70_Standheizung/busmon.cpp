@@ -1,5 +1,6 @@
 #include "busmon.h"
 #include "settings.h"
+#include "plog.h"
 
 static const int MAX_IDS = 96, MAX_EV = 60, EV_LEN = 72;
 struct IdRow { uint32_t id; uint32_t count; uint32_t lastMs; uint8_t dlc; uint8_t d[8]; bool ext; };
@@ -31,6 +32,7 @@ static void hex8(char *o, const uint8_t *d, uint8_t n) {
 void busmonFrame(uint32_t id, bool ext, uint8_t dlc, const uint8_t *d, bool ownTx) {
   uint32_t now = millis();
   if (dlc > 8) dlc = 8;
+  recFrame(id, ext, dlc, d, ownTx);
   if (!ownTx) {
     frames++; fpsCount++; lastFrameMs = now;
     if (now - fpsStart >= 1000) { fps = fpsCount * 1000 / (now - fpsStart); fpsCount = 0; fpsStart = now; }
@@ -52,6 +54,7 @@ void busmonFrame(uint32_t id, bool ext, uint8_t dlc, const uint8_t *d, bool ownT
 }
 
 void busmonBusState(bool awake) {
+  recBusState(awake);
   addEv("%s", awake ? L("--- Bus wach ---", "--- bus awake ---") : L("--- Bus schlaeft ---", "--- bus asleep ---"));
   if (!awake) { last0B0 = last470 = last180 = last06C = 0xFF; }
 }

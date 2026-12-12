@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
-enum CmdSource : uint8_t { SRC_LAMP = 0, SRC_WEB = 1, SRC_LIMIT = 2, SRC_VOLT = 3 };
+enum CmdSource : uint8_t { SRC_LAMP = 0, SRC_WEB = 1, SRC_LIMIT = 2, SRC_VOLT = 3, SRC_RETRY = 4 };
 
 struct HeaterInfo {
   uint8_t  st470 = 0xFF;      // 470 byte 7, 0xFF = never seen

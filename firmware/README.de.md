@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 Standheizung (v1.1.5)
+# Firmware: Volvo XC70 Standheizung (v1.1.6)
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.1.5: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.1.6: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -113,10 +113,35 @@ Ausführliche Anleitung: [docs/arduino-ide.md](../docs/de/arduino-ide.md).
 - Seit v1.0.2: Nach jedem Software-Neustart (OTA, Neustart-Knopf) wird die gespeicherte Funk-Kalibrierung gelöscht
   und beim WLAN-Start neu kalibriert, wie nach dem Einschalten.
 
+## Langzeit-Log (ab v1.1.6)
+Für Fehlschläge, die man erst später bemerkt (z. B. morgens kaltes Auto). Liegt im Flash (LittleFS auf der
+SPIFFS-Partition, darum Partition Scheme **Minimal SPIFFS** nötig) und übersteht Neustart und Stromausfall.
+- **log.txt / log1.txt:** jede Zeile der Ereignisliste mit Start-Nummer (`#12`) und Uhrzeit. Die Uhrzeit kommt vom
+  Handy, sobald die Webseite einmal geöffnet wurde; davor steht die Zeit seit dem Start (`+01:23:45`).
+  Dazu einmal pro Stunde: wie oft der ESP aufgewacht ist, davon ohne Rahmen, und der Schlafanteil.
+  Bei ca. 28 KB wird log.txt zu log1.txt (ältere Datei fällt weg), zusammen also einige Wochen.
+- **rec/rNNNN.txt:** Bus-Aufzeichnung rund um jeden Start/Stopp, jede Lichttaste (auch 1×), jeden Startabbruch,
+  jeden Befehl aus dem Tacho-Menü und jedes BUS-OFF: ab dem Aufwachen des Busses bis 60 s nach dem Auslöser.
+  Enthalten: 0B0 (Änderungen + alles, was der ESP sendet), 470 (Änderungen, sonst 1×/s), alle 180, 06C-Änderungen,
+  der erste Rahmen jeder anderen ID (zeigt, welche Steuergeräte wach sind) und die Ereignis-Zeilen dazwischen.
+  Es bleiben die letzten 8 Aufzeichnungen.
+- Webseite → „Langzeit-Log (Flash)“: Dateien ansehen oder herunterladen, „Jetzt aufzeichnen“, „Alles löschen“.
+- Der Flash wird selten und in kleinen Stücken beschrieben (höchstens alle 3 s, vor dem Schlafen, beim Neustart),
+  nie während einer Sende-Sequenz.
+
+
+## Startabbruch (ab v1.1.6)
+Im Test sprang die Heizung nach einem Schlüsselstart manchmal binnen einer Sekunde von „startet“ (79) auf „aus“ (08),
+obwohl der nächste Start sauber lief. Meldet 470 innerhalb von 20 s nach unserem Start wieder „aus“ (und kam kein
+Stopp aus dem Tacho-Menü), startet der ESP bis zu 2× erneut. Im Log: „Startabbruch erkannt – starte erneut“.
+
+
 ## Bekannte offene Punkte
 - Langzeittest (Ruhestrom, Leichtschlaf über Wochen) steht noch aus.
-- Schutz gegen Dauer-Wecken: Wacht der ESP 5× hintereinander ohne echten Frame auf (z. B. Störung an CRX),
-  weckt er nur noch alle 60 s per Timer, bis wieder Frames kommen.
+- Schutz gegen Dauer-Wecken: Wacht der ESP 20× hintereinander ohne echten Frame auf (z. B. Störung an CRX, oder
+  sehr kurze Bus-Weckungen), schläft er einmal 15 s nur per Timer und wacht danach wieder auf CAN auf.
+  Bis v1.1.5 blieb er dann so lange im Timer-Modus (alle 60 s), bis er zufällig Busverkehr sah, eventuell die
+  ganze Nacht. Ein Tastendruck am Morgen konnte so verpasst werden.
 
 ## Dateien
 | Datei | Inhalt |
@@ -125,6 +150,7 @@ Ausführliche Anleitung: [docs/arduino-ide.md](../docs/de/arduino-ide.md).
 | `can_ctrl.*` | CAN-Empfang, Lampentaste, Start/Stopp, Blinker |
 | `power.*` | Spannungsmessung, Leichtschlaf |
 | `busmon.*` | Bus-Live-Ansicht (/api/bus) |
+| `plog.*` | Langzeit-Log und Bus-Aufzeichnungen im Flash (LittleFS) |
 | `web.*`, `web_page.h` | Weboberfläche (asynchroner Server), Firmware-Update |
 | `web/index.html`, `web/embed_html.py` | Quelle der Seite; nach Änderung `python3 web/embed_html.py` |
 | `settings.*` | Einstellungen im Flash |

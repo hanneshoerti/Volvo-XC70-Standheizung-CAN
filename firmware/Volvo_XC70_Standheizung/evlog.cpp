@@ -1,5 +1,6 @@
 #include "evlog.h"
 #include <stdarg.h>
+#include "plog.h"
 
 static const size_t LOG_N = 40, LOG_LEN = 96;
 static char lines[LOG_N][LOG_LEN];
@@ -21,6 +22,7 @@ void evlog(const char *fmt, ...) {
   stamps[head % LOG_N] = millis();
   head++;
   evlogUnlock();
+  plogLine(millis(), buf);   // long-term log in flash (queued, written from loop)
   Serial.printf("[%7lu] %s\n", (unsigned long)(millis() / 1000), buf);
 }
 

@@ -1,6 +1,6 @@
 #pragma once
 // Volvo XC70 parking heater switch: stays in the car permanently, sleeps while the bus is idle.
-#define FW_VERSION "1.1.5"   // <- version number (also update the header of the .ino)
+#define FW_VERSION "1.1.6"   // <- version number (also update the header of the .ino)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -66,8 +66,8 @@
 #define CPU_MHZ_IDLE        80       // CPU clock without Wi-Fi (saves approx. 10-20 mA, CAN keeps running)
 #define WIFI_WEB_KEEP_MIN   3        // every page request keeps Wi-Fi on for at least 3 min
 #define WIFI_MAINT_MIN      30       // button "keep Wi-Fi on": 30 min
-#define NOFRAME_WAKES_MAX   5        // woke up this often without a real frame -> fault, only wake by timer
-#define NOFRAME_SLEEP_S     60
+#define NOFRAME_WAKES_MAX   20       // woke up this often without a real frame -> then sleep once by timer only (NOFRAME_SLEEP_S), then wake on CAN again
+#define NOFRAME_SLEEP_S     15
 
 // ---------- Protection ----------
 #define UV_HOLD_MS          60000UL  // undervoltage must persist for 60 s
@@ -83,3 +83,15 @@
 #define DEFAULT_VMIN_START  11.8f
 #define DEFAULT_VMIN_RUN    11.3f
 #define DEFAULT_LANG        255           // 0 = German, 1 = English, 255 = not set yet (web UI uses the browser language)
+
+// ---------- long-term log (flash) ----------
+#define PLOG_FILE_MAX   (28 * 1024)  // log.txt is renamed to log1.txt at this size (so max. ~2 x 28 KB)
+#define PLOG_FLUSH_MS   3000         // write queued log lines at most this often
+#define PLOG_MIN_FREE   (20 * 1024)  // delete the oldest recordings if less is free
+#define REC_KEEP        8            // keep at most this many recordings
+#define REC_PRE_MS      60000UL      // recording starts at the bus wake-up, at most this long before the trigger
+#define REC_POST_MS     60000UL      // ... and ends this long after the (last) trigger
+#define REC_MAX_MS      180000UL     // at most this long after the first trigger
+#define REC_MAX_LINES   500
+#define EARLY_ABORT_MS  20000UL      // heater off again this soon after our start (without a stop) = start aborted
+#define EARLY_RETRIES   2            // ... then start again this often

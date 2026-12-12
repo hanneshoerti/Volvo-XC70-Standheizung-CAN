@@ -11,6 +11,8 @@
 #include "evlog.h"
 #include "web_page.h"
 #include "busmon.h"
+#include "plog.h"
+#include <LittleFS.h>
 #include <WiFi.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
@@ -207,6 +209,26 @@ static void setupRoutes() {
   });
   server.on("/api/status", HTTP_GET, handleStatus);
   server.on("/api/bus", HTTP_GET, [](AsyncWebServerRequest *r) { sendJson(r, busmonJson()); });
+  // long-term log: file list, download, clear, manual recording, time from the browser
+  server.on("/api/files", HTTP_GET, [](AsyncWebServerRequest *r) { sendJson(r, plogFilesJson()); });
+  server.on("/api/file", HTTP_GET, [](AsyncWebServerRequest *r) {
+    touched = true;
+    String n = r->hasParam("n") ? r->getParam("n")->value() : String();
+    if (!plogReady() || !plogValidName(n) || !LittleFS.exists("/" + n)) { r->send(404, "text/plain", "not found"); return; }
+    r->send(LittleFS, "/" + n, "text/plain", r->hasParam("dl"));
+  });
+  server.on("/api/files/clear", HTTP_POST, [](AsyncWebServerRequest *r) {
+    plogRequestClear();
+    sendMsg(r, true, L("Langzeit-Log wird geloescht", "Long-term log is being cleared"));
+  });
+  server.on("/api/rec", HTTP_POST, [](AsyncWebServerRequest *r) {
+    plogRequestRec();
+    sendMsg(r, true, L("Aufzeichnung laeuft - Datei erscheint in ca. 60 s", "Recording - the file appears in approx. 60 s"));
+  });
+  server.on("/api/time", HTTP_POST, [](AsyncWebServerRequest *r) {
+    if (r->hasParam("t", true)) plogSetTime((uint32_t)r->getParam("t", true)->value().toInt(), r->hasParam("tz", true) ? r->getParam("tz", true)->value().toInt() : 0);
+    sendJson(r, "{\"ok\":true}");
+  });
   server.on("/api/settings", HTTP_GET, handleGetSettings);
   server.on("/api/settings", HTTP_POST, handlePostSettings);
   server.on("/api/heater", HTTP_POST, handleHeater);
@@ -278,6 +300,7 @@ void webLoop() {
   }
   if (rebootPending && (int32_t)(millis() - rebootAt) >= 0 && !canBusy()) {   // do not reboot in the middle of blinking
     evlog(L("Neustart", "Reboot"));
+    plogFlush();
     Serial.flush();
     WiFi.disconnect(true);   // cleanly disconnect browser/router
     delay(200);

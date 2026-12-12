@@ -1,5 +1,5 @@
 // ============================================================
-//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.5
+//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.6
 //  (the version number lives in config.h: FW_VERSION; it is printed on the
 //   serial port at start-up and shown at the top of the web page)
 // ============================================================
@@ -28,11 +28,14 @@
 #include "can_ctrl.h"
 #include "power.h"
 #include "web.h"
+#include "plog.h"
 
 static bool wifiOn = false, wifiWanted = false;
 static uint32_t wifiUntil = 0;
 static uint32_t awakeSinceMs = 0, rxAtWake = 0, noFrameWakes = 0;
 static uint32_t sleepCount = 0;
+// statistics for the long-term log (one line per hour)
+static uint32_t hrWakes = 0, hrNoFrame = 0, hrTimer = 0, hrSince = 0;
 static uint64_t sleepTotalMs = 0;
 static uint32_t uvSinceMs = 0, uvLastStopMs = 0;
 static bool uvStopped = false;
@@ -168,9 +171,24 @@ static void maybeSleep() {
   if (hi.lastRxMs && now - hi.lastRxMs < BUS_QUIET_MS) return;
 
   // protection against constant wake-ups (e.g. CRX stuck low): then only wake by timer
-  if (hi.rxTotal == rxAtWake) noFrameWakes++; else noFrameWakes = 0;
+  // Before v1.1.6 the ESP stayed in timer-only mode until it happened to see bus traffic on a timer
+  // wake-up - possibly all night, and a key press in the morning could be missed.
+  // Short bus wake-ups (a few frames, gone before the CAN driver is up) also count as "without frames".
+  // Now: only one short timer sleep, then wake on CAN again.
+  bool noFrame = hi.rxTotal == rxAtWake;
+  if (noFrame) { noFrameWakes++; hrNoFrame++; } else noFrameWakes = 0;
   bool gpioWake = noFrameWakes < NOFRAME_WAKES_MAX;
-  if (noFrameWakes == NOFRAME_WAKES_MAX) evlog(L("Mehrfach ohne Busverkehr aufgewacht - wecke nur noch alle %d s", "Woke up repeatedly without bus traffic - now waking only every %d s"), NOFRAME_SLEEP_S);
+  if (!gpioWake) { noFrameWakes = 0; hrTimer++; }
+  if (now - hrSince >= 3600000UL) {
+    if (hrSince) {
+      char b[120];
+      snprintf(b, sizeof(b), L("Stunde: %lu x aufgewacht, davon %lu ohne Rahmen, %lu x Timer-Schlaf, Schlafanteil %u %%", "Hour: woke %lu x, %lu without frames, %lu x timer sleep, asleep %u %%"),
+               (unsigned long)hrWakes, (unsigned long)hrNoFrame, (unsigned long)hrTimer, (unsigned)appSleepPercent());
+      plogLine(now, b);
+    }
+    hrSince = now; hrWakes = hrNoFrame = hrTimer = 0;
+  }
+  plogFlush();   // write queued log lines before sleeping
 
   // Safety check before sleeping: Wi-Fi must really be off (see wifiRadioOff)
   if (WiFi.getMode() != WIFI_OFF) {
@@ -181,6 +199,7 @@ static void maybeSleep() {
   Serial.println("Sleeping...");
   uint32_t slept = powerSleep(gpioWake, gpioWake ? 0 : NOFRAME_SLEEP_S);
   sleepCount++;
+  hrWakes++;
   sleepTotalMs += slept;
   awakeSinceMs = millis();
   rxAtWake = hi.rxTotal;
@@ -202,6 +221,7 @@ void setup() {
     esp_phy_erase_cal_data_in_nvs();
   }
   settingsLoad();
+  plogBegin(rr);
   evlog(L("Volvo XC70 Standheizung v%s startet (Grund: %s)", "Volvo XC70 parking heater v%s starting (reason: %s)"), FW_VERSION, appResetReason());
   powerBegin();
   canBegin();
@@ -215,5 +235,6 @@ void loop() {
   supervise();
   wifiManage();
   webLoop();
+  plogLoop();
   maybeSleep();
 }

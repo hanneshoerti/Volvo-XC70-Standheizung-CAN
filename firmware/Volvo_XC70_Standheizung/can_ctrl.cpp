@@ -6,6 +6,7 @@
 #include "evlog.h"
 #include "power.h"
 #include "busmon.h"
+#include "plog.h"
 #include <driver/twai.h>
 #include <driver/gpio.h>
 #include <esp_attr.h>
@@ -36,6 +37,12 @@ static bool watchStart = false;
 static uint8_t prev180 = 0xFF;
 static uint32_t lampFirstMs = 0;
 
+// start aborted by the heater shortly after our start -> start again (see EARLY_ABORT_MS)
+static uint8_t earlyRetries = 0;
+static bool earlyRetryReq = false;
+static uint32_t dimStopMs = 0;   // DIM (instrument cluster menu) sent a stop request
+static uint32_t dimStartMs = 0;
+
 // Indicators
 static uint8_t tmpl06C[8] = {0x00, 0x38, 0x1C, 0x08, 0x31, 0xB5, 0x2F, 0x20};
 static volatile int blinkReq = 0;
@@ -47,7 +54,7 @@ static bool blinkOn = false;
 static uint8_t blinkAlive = 0;
 
 static const char *srcName(uint8_t s) {
-  return s == SRC_LAMP ? L("Schluessel", "key") : s == SRC_WEB ? "Web" : s == SRC_LIMIT ? L("Laufzeitgrenze", "run-time limit") : L("Unterspannung", "undervoltage");
+  return s == SRC_LAMP ? L("Schluessel", "key") : s == SRC_WEB ? "Web" : s == SRC_LIMIT ? L("Laufzeitgrenze", "run-time limit") : s == SRC_RETRY ? L("Wiederholung nach Startabbruch", "retry after aborted start") : L("Unterspannung", "undervoltage");
 }
 
 // 470 byte 7 is a bit field: the upper bits (e.g. 0x40) mean something else, the heater state is in the low nibble.
@@ -170,6 +177,7 @@ static void lampPress() {
   if (!(lampFirstMs && now - lampFirstMs <= LAMP_DOUBLE_MS)) {
     lampFirstMs = now;
     evlog(L("Lampentaste 1x", "Lamp button 1x"));
+    recTrigger(L("Lampentaste 1x", "lamp button 1x"));
     return;
   }
   lampFirstMs = 0;
@@ -209,10 +217,19 @@ static void onFrame(const twai_message_t &m) {
       // end our run immediately, otherwise the run-time limit would later send a pointless stop and
       // the toggle logic would still assume "running".
       if (is470Off(v) && hi.lastCmd == 1 && hi.seenRun) {
-        evlog(L("Heizung hat sich selbst abgeschaltet (470=%02X, nach %lu s)", "Heater switched itself off (470=%02X, after %lu s)"),
-              v, (unsigned long)((now - hi.lastCmdMs) / 1000));
+        bool dimStop = dimStopMs && now - dimStopMs < 5000;
+        evlog(L("Heizung hat sich selbst abgeschaltet (470=%02X, nach %lu s)%s", "Heater switched itself off (470=%02X, after %lu s)%s"),
+              v, (unsigned long)((now - hi.lastCmdMs) / 1000), dimStop ? L(" - Stopp kam vom Tacho-Menue", " - stop came from the cluster menu") : "");
         snprintf(hi.result, sizeof(hi.result), L("Heizung selbst aus nach %lu s", "Heater off by itself after %lu s"),
                  (unsigned long)((now - hi.lastCmdMs) / 1000));
+        recTrigger(L("Heizung selbst aus", "heater off by itself"));
+        // Observed in testing: after a key start the heater sometimes went 79 -> 08 within a second
+        // (start aborted) although the next start a minute later ran fine. Then simply start again.
+        if (now - hi.lastCmdMs < EARLY_ABORT_MS && !dimStop && earlyRetries < EARLY_RETRIES) {
+          earlyRetries++;
+          evlog(L("Startabbruch erkannt - starte erneut (Versuch %u/%u)", "Start aborted - starting again (attempt %u/%u)"), earlyRetries, (unsigned)EARLY_RETRIES);
+          earlyRetryReq = true;
+        }
         hi.ownRun = false; hi.lastCmd = 0; hi.seenRun = false;
       }
       // our own run has ended (heater switched off by itself, car timer, ...)
@@ -220,6 +237,17 @@ static void onFrame(const twai_message_t &m) {
       break;
     }
     case ID_HEATER_CMD:
+      if (m.data[2] == 0x02 && now - dimStopMs > 3000) {
+        // somebody else (DIM menu) requests "stop"
+        evlog(L("Tacho/DIM sendet STOPP (0B0)", "Cluster/DIM sends STOP (0B0)"));
+        recTrigger(L("Stopp vom Tacho", "stop from cluster"));
+        dimStopMs = now;
+      } else if (m.data[2] == 0x02) dimStopMs = now;
+      if (m.data[2] == 0x03 && now - dimStartMs > 3000) {
+        evlog(L("Tacho/DIM sendet START (0B0)", "Cluster/DIM sends START (0B0)"));
+        recTrigger(L("Start vom Tacho", "start from cluster"));
+        dimStartMs = now;
+      } else if (m.data[2] == 0x03) dimStartMs = now;
       memcpy(tmpl0B0, m.data, 8); tmpl0B0[2] = 0x00;
       rx0B0Ms = now; rx0B0Seq++;
       break;
@@ -237,6 +265,7 @@ static void onFrame(const twai_message_t &m) {
 }
 
 static void heaterTick() {
+  if (earlyRetryReq && !heaterReq) { earlyRetryReq = false; heaterReq = 1; heaterReqSrc = SRC_RETRY; }
   if (heaterReq) {
     int req = heaterReq; heaterReq = 0;
     uint8_t src = heaterReqSrc;
@@ -252,6 +281,8 @@ static void heaterTick() {
     heaterReadyWait = true; readyWaitSince = now; busOffs = 0;
     snprintf(hi.result, sizeof(hi.result), L("%s gesendet (%s)", "%s sent (%s)"), req == 1 ? "Start" : L("Stopp", "Stop"), srcName(src));
     evlog(L("HEIZUNG %s (Quelle: %s)", "HEATER %s (source: %s)"), req == 1 ? "START" : L("STOPP", "STOP"), srcName(src));
+    if (src != SRC_RETRY) earlyRetries = 0;   // new command from the user: retry budget again
+    recTrigger(req == 1 ? "START" : L("STOPP", "STOP"));
     ensureNormal();
     if (!hi.busAwake) {
       // Bus asleep: the first frame wakes the ECUs (the controller repeats it until it is acknowledged)
@@ -314,6 +345,7 @@ static void heaterTick() {
       retryAt = 0;
       if (watchStart) {
         snprintf(hi.result, sizeof(hi.result), L("Start NICHT bestaetigt (470=%02X)", "Start NOT confirmed (470=%02X)"), hi.st470);
+        recTrigger(L("Start nicht bestaetigt", "start not confirmed"));
         hi.ownRun = false;   // heater not running -> do not arm the run-time limit
         hi.lastCmd = 0;      // next double press follows 470 (i.e. start again)
       }
@@ -408,6 +440,7 @@ void canLoop() {
     if (installed && twai_get_status_info(&s) == ESP_OK && s.state == TWAI_STATE_BUS_OFF) {
       bool active = heaterLeft > 0 || heaterWakeUntil || heaterReadyWait || retryAt || canBlinking();
       busOffs++;
+      recTrigger("BUS-OFF");
       if (active && busOffs <= 3) {
         // sequence still running: restart the controller and carry on
         evlog(L("CAN: BUS-OFF (%u) - Neustart, Sequenz laeuft weiter", "CAN: BUS-OFF (%u) - restart, sequence continues"), busOffs);
