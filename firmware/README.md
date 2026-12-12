@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 parking heater (v1.1.3)
+# Firmware: Volvo XC70 parking heater (v1.1.4)
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-> ⚠️ **Status v1.1.3: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+> ⚠️ **Status v1.1.4: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## Operation
 | Action | Result |
@@ -23,6 +23,9 @@ After every blink sequence the indicators receive 15× 88 + 5× 08. If the ESP r
 Wi-Fi **XC70-Heizung**, default password `volvoxc70` (**please change!**), browser **http://192.168.4.1**
 - Heater status (470), start/stop, last result, remaining run time, battery voltage, event list
 - Settings, firmware update (upload .bin), reboot, "keep Wi-Fi on for 30 min" button
+- **Bus live** (expandable): frames/s, all IDs with their latest data, and a list of changes of 0B0 (heater request,
+  including the ESP's own frames), 470 (heater status), 180 (key fob), 06C (indicators) and bus awake/asleep.
+  Costs practically no power while the page is closed (a few microseconds per frame while the bus is awake).
 
 German and English: **DE/EN** switch in the top right corner (remembered in the browser, defaults to the browser language). Events and status texts come from the ESP and switch too.
 
@@ -98,6 +101,7 @@ Detailed guide: [docs/en/arduino-ide.md](../docs/en/arduino-ide.md).
 | `config.h` | pins, CAN IDs, timings, defaults |
 | `can_ctrl.*` | CAN reception, light button, start/stop, indicators |
 | `power.*` | voltage measurement, light sleep |
+| `busmon.*` | live bus view (/api/bus) |
 | `web.*`, `web_page.h` | web interface (async server), firmware update |
 | `web/index.html`, `web/embed_html.py` | page source; after a change run `python3 web/embed_html.py` |
 | `settings.*` | settings in flash |

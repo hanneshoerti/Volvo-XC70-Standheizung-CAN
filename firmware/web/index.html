@@ -12,6 +12,7 @@ button{font-size:1em;padding:12px 16px;border:0;border-radius:8px;margin:4px 4px
 .start{background:#c50}.stop{background:#357}
 table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top}td:first-child{color:#aaa;width:45%}
 label{display:block;margin:8px 0 2px;color:#aaa}input[type=text],input[type=password],input[type=number]{width:100%;box-sizing:border-box;padding:8px;background:#222;color:#eee;border:1px solid #444;border-radius:6px}
+.mono{font-family:monospace;font-size:.85em;white-space:pre-wrap}#busEv{max-height:220px;overflow:auto}#busTab td{padding:1px 6px 1px 0;width:auto;color:#ccc}#busTab tr.old td{color:#666}summary{cursor:pointer}
 #log{font-family:monospace;font-size:.85em;max-height:260px;overflow:auto;white-space:pre-wrap}
 small{color:#888}.warn{color:#f66}
 </style></head><body><main>
@@ -37,6 +38,11 @@ small{color:#888}.warn{color:#f66}
 <button onclick="post('/api/blink')" data-t="blinkTest"></button>
 </div>
 <div class="card"><h2 data-t="events"></h2><div id="log"></div></div>
+<details class="card" id="busCard" ontoggle="if(this.open)loadBus()"><summary><h2 style="display:inline" data-t="busLive"></h2></summary>
+<div id="busHead" style="margin:8px 0"></div>
+<div><b data-t="busChanges"></b></div><div id="busEv" class="mono"></div>
+<div style="margin-top:8px"><b data-t="busIds"></b></div>
+<table id="busTab" class="mono"></table></details>
 <div class="card"><h2 data-t="settings"></h2>
 <form id="set" onsubmit="return saveSet()">
 <label><input type="checkbox" name="lamp"> <span data-t="sLamp"></span></label>
@@ -70,7 +76,7 @@ de:{title:'XC70 Standheizung',heater:'Heizung',start:'Start',stop:'Stopp',lastCm
  upload:'Hochladen',reboot:'Neustart',rebootQ:'Neu starten?',noConn:'Keine Verbindung',ago:'vor ',noStatus:'Noch kein Status vom Auto',thinks:'Schalter denkt',
  running:'läuft',off:'aus',stopsIn:'stoppt in ',notActive:'nicht aktiv',notMeasured:'nicht gemessen',tooLow:'zu niedrig für Start',awake:'wach',asleep:'schläft',
  canErr:'CAN-Fehler!',failed:'fehlgeschl.',home:'Heim-WLAN',slept:'x geschlafen, ',ofTime:' % der Zeit',saved:'gespeichert',savedReboot:' - WLAN-Änderung gilt nach Neustart',
- err:'Fehler',offline:'Keine Verbindung zum ESP seit ',offline2:' – die angezeigten Werte sind veraltet (WLAN des ESP aus?).',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen'},
+ err:'Fehler',busLive:'Bus live',busChanges:'Änderungen (0B0, 470, 180, 06C)',busIds:'Alle IDs',busFps:'Frames/s',busTotal:'gesamt',busIdle:'Bus ruhig',nameB0:'Heizungsanforderung',name470:'Heizungsstatus',name180:'Schlüssel',name6C:'Blinker',nameNM:'Netzwerk-Management',offline:'Keine Verbindung zum ESP seit ',offline2:' – die angezeigten Werte sind veraltet (WLAN des ESP aus?).',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen'},
 en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCmd:'Last command',limit:'Run-time limit',battery:'Battery',
  wifiLeft:'Wi-Fi left',uptime:'ESP uptime',sleep:'Sleep',lastReset:'Last reboot',wifi30:'Keep Wi-Fi on for 30 min',blinkTest:'Test: indicators',
  events:'Events',settings:'Settings',sLamp:'Lamp button 2× on the key fob toggles the heater',
@@ -81,7 +87,7 @@ en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCm
  upload:'Upload',reboot:'Reboot',rebootQ:'Reboot now?',noConn:'No connection',ago:'',noStatus:'No status from the car yet',thinks:'Switch assumes',
  running:'running',off:'off',stopsIn:'stops in ',notActive:'not active',notMeasured:'not measured',tooLow:'too low to start',awake:'awake',asleep:'asleep',
  canErr:'CAN error!',failed:'failed',home:'home Wi-Fi',slept:'x slept, ',ofTime:' % of the time',saved:'saved',savedReboot:' - Wi-Fi change applies after reboot',
- err:'Error',offline:'No connection to the ESP for ',offline2:' – the values shown are outdated (ESP Wi-Fi off?).',reload:' - reload the page in 15 s',upFail:'Upload failed'}};
+ err:'Error',busLive:'Bus live',busChanges:'Changes (0B0, 470, 180, 06C)',busIds:'All IDs',busFps:'frames/s',busTotal:'total',busIdle:'bus idle',nameB0:'heater request',name470:'heater status',name180:'key fob',name6C:'indicators',nameNM:'network management',offline:'No connection to the ESP for ',offline2:' – the values shown are outdated (ESP Wi-Fi off?).',reload:' - reload the page in 15 s',upFail:'Upload failed'}};
 let lastOk=Date.now();
 let lang=localStorage.getItem('lang')||((navigator.language||'de').toLowerCase().startsWith('de')?'de':'en'),langSynced=false;
 const $=id=>document.getElementById(id);
@@ -113,6 +119,14 @@ function load(){fetch('/api/status',{signal:AbortSignal.timeout?AbortSignal.time
 }).catch(()=>{});checkOffline()}
 function checkOffline(){const d=Math.round((Date.now()-lastOk)/1000);const o=$('offline');
  if(d>6){o.style.display='';o.textContent=t('offline')+fmt(d)+t('offline2')}else o.style.display='none'}
+function idName(id){const v=parseInt(id,16);return v==0xB0?t('nameB0'):v==0x470?t('name470'):v==0x180?t('name180'):v==0x6C?t('name6C'):(v>=0x500&&v<=0x5FF)?t('nameNM'):''}
+function loadBus(){if(!$('busCard').open)return;fetch('/api/bus').then(r=>r.json()).then(b=>{
+ $('busHead').textContent=(b.fps?b.fps+' '+t('busFps'):t('busIdle'))+' · '+b.frames+' '+t('busTotal');
+ $('busEv').textContent=b.ev.map(e=>ago(Math.round(e.a/10)).padEnd(11)+' '+e.m).join('\n');
+ const ids=b.ids.slice().sort((x,y)=>parseInt(x.id,16)-parseInt(y.id,16));
+ $('busTab').innerHTML=ids.map(r=>'<tr class="'+(r.a>3?'old':'')+'"><td>'+r.id+'</td><td>'+r.d+'</td><td>'+r.n+'</td><td>'+(r.a>0?ago(r.a):'')+'</td><td>'+idName(r.id)+'</td></tr>').join('');
+}).catch(()=>{})}
+setInterval(loadBus,2000);
 function loadSet(){fetch('/api/settings').then(r=>r.json()).then(s=>{const f=$('set');
  for(const k in s){const e=f.elements[k];if(!e)continue;if(e.type=='checkbox')e.checked=s[k];else e.value=s[k]}})}
 function saveSet(){const f=$('set'),fd=new FormData();

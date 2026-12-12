@@ -5,6 +5,7 @@
 #include "settings.h"
 #include "evlog.h"
 #include "power.h"
+#include "busmon.h"
 #include <driver/twai.h>
 #include <driver/gpio.h>
 #include <esp_attr.h>
@@ -109,6 +110,7 @@ static void ensureNormal() {
 static bool tx(const twai_message_t &m, uint32_t waitMs) {
   bool ok = installed && twai_transmit(&m, pdMS_TO_TICKS(waitMs)) == ESP_OK;
   if (ok) hi.txTotal++; else hi.txFail++;
+  if (ok) busmonFrame(m.identifier, m.extd, m.data_length_code, m.data, true);
   return ok;
 }
 
@@ -193,7 +195,8 @@ static void onFrame(const twai_message_t &m) {
   uint32_t now = millis();
   hi.rxTotal++;
   hi.lastRxMs = now;
-  if (!hi.busAwake) { hi.busAwake = true; hi.busWakeMs = now; Serial.printf("Bus awake (first ID %03lX)\n", (unsigned long)m.identifier); }
+  if (!hi.busAwake) { hi.busAwake = true; hi.busWakeMs = now; busmonBusState(true); Serial.printf("Bus awake (first ID %03lX)\n", (unsigned long)m.identifier); }
+  busmonFrame(m.identifier, m.extd, m.data_length_code, m.data, false);
   if (m.extd || m.rtr || m.data_length_code < 8) return;
   switch (m.identifier) {
     case ID_HEATER_STAT: {
@@ -396,6 +399,7 @@ void canLoop() {
   now = millis();
   if (hi.busAwake && now - hi.lastRxMs > BUS_QUIET_MS) {
     hi.busAwake = false; prev180 = 0xFF; lampFirstMs = 0;
+    busmonBusState(false);
     Serial.println("Bus quiet (asleep)");
   }
   if (now - lastStatusCheck > 500) {

@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 Standheizung (v1.1.3)
+# Firmware: Volvo XC70 Standheizung (v1.1.4)
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.1.3: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.1.4: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -26,6 +26,9 @@ Die Blinker bekommen nach jedem Blinken 15× 88 + 5× 08. Startet der ESP mitten
 WLAN **XC70-Heizung**, Standardpasswort `volvoxc70` (**bitte ändern!**), Browser **http://192.168.4.1**
 - Heizungsstatus (470), Start/Stopp, letztes Ergebnis, Restzeit der Laufzeitgrenze, Batteriespannung, Ereignisliste
 - Einstellungen, Firmware-Update (.bin hochladen), Neustart, Knopf „WLAN 30 min an lassen“
+- **Bus live** (aufklappen): Frames/s, alle IDs mit letzten Daten, und eine Liste der Änderungen von 0B0 (Heizungsanforderung,
+  auch die eigenen Frames des ESP), 470 (Heizungsstatus), 180 (Schlüssel), 06C (Blinker) sowie Bus wach/schläft.
+  Kostet ohne geöffnete Seite praktisch keinen Strom (nur ein paar Mikrosekunden pro Frame, während der Bus wach ist).
 
 Deutsch und Englisch: Umschalter **DE/EN** oben rechts (wird im Browser gemerkt, Standard ist die Browsersprache). Ereignisse und Statustexte kommen vom ESP und wechseln mit.
 
@@ -117,6 +120,7 @@ Ausführliche Anleitung: [docs/arduino-ide.md](../docs/de/arduino-ide.md).
 | `config.h` | Pins, CAN-IDs, Zeiten, Standardwerte |
 | `can_ctrl.*` | CAN-Empfang, Lampentaste, Start/Stopp, Blinker |
 | `power.*` | Spannungsmessung, Leichtschlaf |
+| `busmon.*` | Bus-Live-Ansicht (/api/bus) |
 | `web.*`, `web_page.h` | Weboberfläche (asynchroner Server), Firmware-Update |
 | `web/index.html`, `web/embed_html.py` | Quelle der Seite; nach Änderung `python3 web/embed_html.py` |
 | `settings.*` | Einstellungen im Flash |

@@ -10,6 +10,7 @@
 #include "power.h"
 #include "evlog.h"
 #include "web_page.h"
+#include "busmon.h"
 #include <WiFi.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
@@ -205,6 +206,7 @@ static void setupRoutes() {
     sendText(r, 200, "text/plain", b);
   });
   server.on("/api/status", HTTP_GET, handleStatus);
+  server.on("/api/bus", HTTP_GET, [](AsyncWebServerRequest *r) { sendJson(r, busmonJson()); });
   server.on("/api/settings", HTTP_GET, handleGetSettings);
   server.on("/api/settings", HTTP_POST, handlePostSettings);
   server.on("/api/heater", HTTP_POST, handleHeater);
