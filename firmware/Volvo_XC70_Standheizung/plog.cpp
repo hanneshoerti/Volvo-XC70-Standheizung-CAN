@@ -55,6 +55,7 @@ static uint32_t qDropped = 0, lastFlushMs = 0;
 static volatile bool clearReq = false, recReq = false;
 
 void plogLine(uint32_t ms, const char *line) {
+  if (!settings.diag) return;   // diagnostic mode off: nothing is written to the flash
   if (!qMtx) qMtx = xSemaphoreCreateMutex();
   char ts[24]; plogFormatTime(ms, ts, sizeof(ts));
   char b[160];
@@ -99,11 +100,11 @@ uint32_t plogBootNo() { return bootNo; }
 // ---------- flight recorder ----------
 struct RecEnt { uint32_t ms; uint16_t id; uint8_t flags; uint8_t dlc; uint8_t d[8]; };
 enum : uint8_t { RF_TX = 1, RF_EXT = 2, RF_WAKE = 4, RF_SLEEP = 8 };
-static const int REC_N = 768;
+static const int REC_N = 1024;
 static RecEnt ring[REC_N];
 static uint32_t ringHead = 0;   // entries written in total
 static uint32_t sessWakeMs = 0;
-static uint8_t l0B0 = 0xFF, l06C = 0xFF, l470[8]; static bool has470 = false; static uint32_t l470Ms = 0;
+static uint8_t l0B0 = 0xFF, l06C = 0xFF, l470[8], l180[2] = {0xFF, 0xFF}; static bool has470 = false; static uint32_t l470Ms = 0;
 static const int SEEN_N = 64;
 static uint32_t seenIds[SEEN_N]; static int nSeen = 0;
 
@@ -115,6 +116,7 @@ static void put(uint32_t ms, uint32_t id, uint8_t flags, uint8_t dlc, const uint
 }
 
 void recFrame(uint32_t id, bool ext, uint8_t dlc, const uint8_t *d, bool ownTx) {
+  if (!settings.diag) return;
   uint32_t now = millis();
   uint8_t fl = (ownTx ? RF_TX : 0) | (ext ? RF_EXT : 0);
   bool keep = false;
@@ -124,7 +126,8 @@ void recFrame(uint32_t id, bool ext, uint8_t dlc, const uint8_t *d, bool ownTx) 
       keep = !has470 || d[6] != l470[6] || now - l470Ms >= 1000;
       if (keep) { memcpy(l470, d, 8); has470 = true; l470Ms = now; }
     }
-    else if (id == 0x180) keep = true;
+    // 180 is cyclic (~16/s): only changes of bytes 1-2 (byte 2 = key button), otherwise it fills the buffer
+    else if (id == 0x180) { keep = d[0] != l180[0] || d[1] != l180[1]; l180[0] = d[0]; l180[1] = d[1]; }
     else if (id == 0x06C) { keep = d[3] != l06C; l06C = d[3]; }
   }
   if (!keep && !ownTx) {
@@ -137,10 +140,11 @@ void recFrame(uint32_t id, bool ext, uint8_t dlc, const uint8_t *d, bool ownTx) 
 }
 
 void recBusState(bool awake) {
+  if (!settings.diag) return;
   uint32_t now = millis();
   put(now, 0, awake ? RF_WAKE : RF_SLEEP, 0, nullptr);
   if (awake) sessWakeMs = now;
-  else { l0B0 = l06C = 0xFF; has470 = false; nSeen = 0; }
+  else { l0B0 = l06C = l180[0] = l180[1] = 0xFF; has470 = false; nSeen = 0; }
 }
 
 // pending recording
@@ -149,6 +153,7 @@ static uint32_t recFirstMs = 0, recDueMs = 0, recStartMs = 0;
 static char recReason[96];
 
 void recTrigger(const char *reason) {
+  if (!settings.diag) return;
   uint32_t now = millis();
   if (!recPending) {
     recPending = true; recFirstMs = now;
@@ -293,6 +298,7 @@ void plogLoop() {
     LittleFS.remove("/log.txt"); LittleFS.remove("/log1.txt");
     plogLine(now, L("Langzeit-Log geloescht", "Long-term log cleared"));
   }
+  if (!settings.diag) recPending = false;
   if (recReq) { recReq = false; recTrigger(L("manuell (Webseite)", "manual (web page)")); }
   if (canBusy()) return;   // never write the flash while a transmit sequence is running
   if (recPending && (int32_t)(now - recDueMs) >= 0) { plogFlush(); writeRecording(); return; }

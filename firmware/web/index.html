@@ -39,6 +39,7 @@ small{color:#888}.warn{color:#f66}
 </div>
 <div class="card"><h2 data-t="events"></h2><div id="log"></div></div>
 <details class="card" id="fsCard" ontoggle="if(this.open)loadFiles()"><summary><h2 style="display:inline" data-t="fsTitle"></h2></summary>
+<div id="fsDiagOff" class="warn" style="display:none" data-t="diagOff"></div>
 <div data-t="fsHelp" style="margin:8px 0"></div>
 <div id="fsHead" class="mono"></div>
 <table id="fsTab" class="mono"></table>
@@ -47,6 +48,7 @@ small{color:#888}.warn{color:#f66}
 <button onclick="if(confirm(t('fsClearQ')))post('/api/files/clear').then(()=>setTimeout(loadFiles,1500))" data-t="fsClear"></button>
 </details>
 <details class="card" id="busCard" ontoggle="if(this.open)loadBus()"><summary><h2 style="display:inline" data-t="busLive"></h2></summary>
+<div id="busDiagOff" class="warn" style="display:none" data-t="diagOff"></div>
 <div id="busHead" style="margin:8px 0"></div>
 <div><b data-t="busChanges"></b></div><div id="busEv" class="mono"></div>
 <div style="margin-top:8px"><b data-t="busIds"></b></div>
@@ -54,6 +56,7 @@ small{color:#888}.warn{color:#f66}
 <div class="card"><h2 data-t="settings"></h2>
 <form id="set" onsubmit="return saveSet()">
 <label><input type="checkbox" name="lamp"> <span data-t="sLamp"></span></label>
+<label><input type="checkbox" name="diag"> <span data-t="sDiag"></span></label>
 <label data-t="sMaxRun"></label><input type="number" name="maxRun" min="0" max="180">
 <label data-t="sWifiBus"></label><input type="number" name="wifiBus" min="0" max="120">
 <label><input type="checkbox" name="vbatEn"> <span data-t="sVbatEn"></span></label>
@@ -84,7 +87,7 @@ de:{title:'XC70 Standheizung',heater:'Heizung',start:'Start',stop:'Stopp',lastCm
  upload:'Hochladen',reboot:'Neustart',rebootQ:'Neu starten?',noConn:'Keine Verbindung',ago:'vor ',noStatus:'Noch kein Status vom Auto',thinks:'Schalter denkt',
  running:'läuft',off:'aus',stopsIn:'stoppt in ',notActive:'nicht aktiv',notMeasured:'nicht gemessen',tooLow:'zu niedrig für Start',awake:'wach',asleep:'schläft',
  canErr:'CAN-Fehler!',failed:'fehlgeschl.',home:'Heim-WLAN',slept:'x geschlafen, ',ofTime:' % der Zeit',saved:'gespeichert',savedReboot:' - WLAN-Änderung gilt nach Neustart',
- err:'Fehler',busLive:'Bus live',busChanges:'Änderungen (0B0, 470, 180, 06C)',busIds:'Alle IDs',busFps:'Frames/s',busTotal:'gesamt',busIdle:'Bus ruhig',nameB0:'Heizungsanforderung',name470:'Heizungsstatus',name180:'Schlüssel',name6C:'Blinker',nameNM:'Netzwerk-Management',offline:'Keine Verbindung zum ESP seit ',offline2:' – die angezeigten Werte sind veraltet (WLAN des ESP aus?).',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen',fsTitle:'Langzeit-Log (Flash)',fsHelp:'Bleibt auch nach Neustart und Stromausfall erhalten. log.txt = alle Ereignisse, rec/… = Bus-Aufzeichnung rund um jeden Start/Stopp, jede Lichttaste und jeden Abbruch. Nach einem Fehlschlag: Dateien herunterladen und schicken.',fsRec:'Jetzt aufzeichnen (60 s)',fsReload:'Aktualisieren',fsClear:'Alles löschen',fsClearQ:'Langzeit-Log und alle Aufzeichnungen löschen?',fsNone:'Langzeit-Log nicht verfügbar (Partitionsschema mit SPIFFS wählen)',fsUsed:'belegt',fsBoot:'Start Nr.',fsNoTime:'Uhrzeit unbekannt (wird beim Öffnen der Seite übernommen)',fsPending:'Aufzeichnung läuft …',fsOpen:'ansehen',fsDl:'laden'},
+ err:'Fehler',busLive:'Bus live',busChanges:'Änderungen (0B0, 470, 180, 06C)',busIds:'Alle IDs',busFps:'Frames/s',busTotal:'gesamt',busIdle:'Bus ruhig',nameB0:'Heizungsanforderung',name470:'Heizungsstatus',name180:'Schlüssel',name6C:'Blinker',nameNM:'Netzwerk-Management',offline:'Keine Verbindung zum ESP seit ',offline2:' – die angezeigten Werte sind veraltet (WLAN des ESP aus?).',reload:' - Seite in 15 s neu laden',upFail:'Upload fehlgeschlagen',sDiag:'Diagnosemodus: Langzeit-Log, Bus-Aufzeichnungen, Bus live und WLAN 10 min nach jedem Heizungsbefehl. Aus = sparsamer, nichts wird in den Flash geschrieben.',diagOff:'Diagnosemodus ist aus (Einstellungen) – hier wird nichts aufgezeichnet.',fsTitle:'Langzeit-Log (Flash)',fsHelp:'Bleibt auch nach Neustart und Stromausfall erhalten. log.txt = alle Ereignisse, rec/… = Bus-Aufzeichnung rund um jeden Start/Stopp, jede Lichttaste und jeden Abbruch. Nach einem Fehlschlag: Dateien herunterladen und schicken.',fsRec:'Jetzt aufzeichnen (60 s)',fsReload:'Aktualisieren',fsClear:'Alles löschen',fsClearQ:'Langzeit-Log und alle Aufzeichnungen löschen?',fsNone:'Langzeit-Log nicht verfügbar (Partitionsschema mit SPIFFS wählen)',fsUsed:'belegt',fsBoot:'Start Nr.',fsNoTime:'Uhrzeit unbekannt (wird beim Öffnen der Seite übernommen)',fsPending:'Aufzeichnung läuft …',fsOpen:'ansehen',fsDl:'laden'},
 en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCmd:'Last command',limit:'Run-time limit',battery:'Battery',
  wifiLeft:'Wi-Fi left',uptime:'ESP uptime',sleep:'Sleep',lastReset:'Last reboot',wifi30:'Keep Wi-Fi on for 30 min',blinkTest:'Test: indicators',
  events:'Events',settings:'Settings',sLamp:'Lamp button 2× on the key fob toggles the heater',
@@ -95,7 +98,7 @@ en:{title:'XC70 parking heater',heater:'Heater',start:'Start',stop:'Stop',lastCm
  upload:'Upload',reboot:'Reboot',rebootQ:'Reboot now?',noConn:'No connection',ago:'',noStatus:'No status from the car yet',thinks:'Switch assumes',
  running:'running',off:'off',stopsIn:'stops in ',notActive:'not active',notMeasured:'not measured',tooLow:'too low to start',awake:'awake',asleep:'asleep',
  canErr:'CAN error!',failed:'failed',home:'home Wi-Fi',slept:'x slept, ',ofTime:' % of the time',saved:'saved',savedReboot:' - Wi-Fi change applies after reboot',
- err:'Error',busLive:'Bus live',busChanges:'Changes (0B0, 470, 180, 06C)',busIds:'All IDs',busFps:'frames/s',busTotal:'total',busIdle:'bus idle',nameB0:'heater request',name470:'heater status',name180:'key fob',name6C:'indicators',nameNM:'network management',offline:'No connection to the ESP for ',offline2:' – the values shown are outdated (ESP Wi-Fi off?).',reload:' - reload the page in 15 s',upFail:'Upload failed',fsTitle:'Long-term log (flash)',fsHelp:'Survives reboots and power loss. log.txt = all events, rec/… = bus recording around every start/stop, every lamp button press and every abort. After a failure: download the files and send them.',fsRec:'Record now (60 s)',fsReload:'Refresh',fsClear:'Delete all',fsClearQ:'Delete the long-term log and all recordings?',fsNone:'Long-term log not available (choose a partition scheme with SPIFFS)',fsUsed:'used',fsBoot:'boot no.',fsNoTime:'time unknown (taken over when the page is opened)',fsPending:'recording in progress …',fsOpen:'view',fsDl:'download'}};
+ err:'Error',busLive:'Bus live',busChanges:'Changes (0B0, 470, 180, 06C)',busIds:'All IDs',busFps:'frames/s',busTotal:'total',busIdle:'bus idle',nameB0:'heater request',name470:'heater status',name180:'key fob',name6C:'indicators',nameNM:'network management',offline:'No connection to the ESP for ',offline2:' – the values shown are outdated (ESP Wi-Fi off?).',reload:' - reload the page in 15 s',upFail:'Upload failed',sDiag:'Diagnostic mode: long-term log, bus recordings, bus live and Wi-Fi for 10 min after every heater command. Off = more economical, nothing is written to the flash.',diagOff:'Diagnostic mode is off (settings) – nothing is recorded here.',fsTitle:'Long-term log (flash)',fsHelp:'Survives reboots and power loss. log.txt = all events, rec/… = bus recording around every start/stop, every lamp button press and every abort. After a failure: download the files and send them.',fsRec:'Record now (60 s)',fsReload:'Refresh',fsClear:'Delete all',fsClearQ:'Delete the long-term log and all recordings?',fsNone:'Long-term log not available (choose a partition scheme with SPIFFS)',fsUsed:'used',fsBoot:'boot no.',fsNoTime:'time unknown (taken over when the page is opened)',fsPending:'recording in progress …',fsOpen:'view',fsDl:'download'}};
 let lastOk=Date.now();
 let lang=localStorage.getItem('lang')||((navigator.language||'de').toLowerCase().startsWith('de')?'de':'en'),langSynced=false;
 const $=id=>document.getElementById(id);
@@ -110,6 +113,7 @@ function post(u,body){return fetch(u,{method:'POST',body:body}).then(r=>r.json()
 function heater(on){post('/api/heater?on='+on)}
 function load(){fetch('/api/status',{signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined}).then(r=>r.json()).then(s=>{
  lastOk=Date.now();$('offline').style.display='none';
+ $('fsDiagOff').style.display=$('busDiagOff').style.display=s.diag===false?'':'none';
  // ESP language follows the page (event log and status texts come from the ESP)
  if(!langSynced){langSynced=true;if(s.lang!=(lang=='en'?1:0))sendLang()}
  $('fw').textContent='v'+s.fw;$('fw2').textContent='v'+s.fw;document.title=t('title')+' v'+s.fw;

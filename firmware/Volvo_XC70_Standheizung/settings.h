@@ -10,6 +10,7 @@ struct Settings {
   bool vbatEnabled;            // voltage measurement wired?
   float vbatCal;               // correction factor
   float vMinStart, vMinRun;
+  bool diag;                   // diagnostic mode: long-term log, bus recordings, bus live, Wi-Fi after heater commands
   uint8_t lang;                // 0 = German, 1 = English, 255 = not set
 };
 

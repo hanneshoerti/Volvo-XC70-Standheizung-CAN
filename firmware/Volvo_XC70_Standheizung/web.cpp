@@ -112,6 +112,7 @@ static void handleStatus(AsyncWebServerRequest *r) {
   o += ",\"sleepPct\":"; o += appSleepPercent();
   o += ",\"reset\":"; jsonStr(o, appResetReason());
   o += ",\"lang\":"; o += (int)settings.lang;
+  o += ",\"diag\":"; o += settings.diag ? "true" : "false";
   o += ",\"log\":[";
   evlogLock();
   uint32_t ms; const char *msg;
@@ -136,6 +137,7 @@ static void handleGetSettings(AsyncWebServerRequest *r) {
   o += ",\"apSsid\":"; jsonStr(o, settings.apSsid.c_str());
   o += ",\"staSsid\":"; jsonStr(o, settings.staSsid.c_str());
   o += ",\"lang\":"; o += (int)settings.lang;
+  o += ",\"diag\":"; o += settings.diag ? "true" : "false";
   o += "}";
   sendJson(r, o);
 }
@@ -153,6 +155,14 @@ static void handlePostSettings(AsyncWebServerRequest *r) {
   };
   if (has("lang")) { int l = arg("lang").toInt(); if (l == 0 || l == 1) settings.lang = (uint8_t)l; }
   if (has("lamp")) settings.lampTrigger = arg("lamp") == "1";
+  if (has("diag")) {
+    bool d = arg("diag") == "1";
+    if (d != settings.diag) {
+      if (!d) evlog(L("Diagnosemodus aus", "Diagnostic mode off"));   // logged while still on
+      settings.diag = d;
+      if (d) evlog(L("Diagnosemodus an", "Diagnostic mode on"));
+    }
+  }
   if (has("vbatEn")) settings.vbatEnabled = arg("vbatEn") == "1";
   if (has("maxRun")) settings.maxRunMin = constrain(arg("maxRun").toInt(), 0, 180);
   if (has("wifiBus")) settings.wifiBusMin = constrain(arg("wifiBus").toInt(), 0, 120);

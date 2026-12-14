@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 Standheizung (v1.1.6)
+# Firmware: Volvo XC70 Standheizung (v1.1.7)
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.1.6: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.1.7: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
@@ -39,7 +39,7 @@ WLAN zieht ca. 80–120 mA und passt nicht zum Dauerbetrieb. Daher (ab v1.0.7):
 1. **5 min nach dem Einstecken / Neustart.** Verbindet sich niemand, geht es aus.
 2. **Solange ein Gerät mit dem Access Point verbunden ist** bzw. die Seite benutzt wird (jeder Aufruf hält es 3 min an),
    Knopf „WLAN 30 min“ für längere Arbeiten (Update).
-3. **10 min nach jedem Heizungsbefehl** (Schlüssel oder Web), damit man im Ereignis-Log nachsehen kann.
+3. **10 min nach jedem Heizungsbefehl** (Schlüssel oder Web), damit man im Ereignis-Log nachsehen kann. Ab v1.1.7 nur im **Diagnosemodus**.
 4. Optional **bei Busaktivität + Nachlauf** (Einstellung, Standard 0 = aus). Vorsicht: Mit gesetztem Heizungs-Timer weckt
    das CEM den Bus jede Minute, das WLAN wäre dann praktisch dauernd an.
 
@@ -122,7 +122,8 @@ SPIFFS-Partition, darum Partition Scheme **Minimal SPIFFS** nötig) und überste
   Bei ca. 28 KB wird log.txt zu log1.txt (ältere Datei fällt weg), zusammen also einige Wochen.
 - **rec/rNNNN.txt:** Bus-Aufzeichnung rund um jeden Start/Stopp, jede Lichttaste (auch 1×), jeden Startabbruch,
   jeden Befehl aus dem Tacho-Menü und jedes BUS-OFF: ab dem Aufwachen des Busses bis 60 s nach dem Auslöser.
-  Enthalten: 0B0 (Änderungen + alles, was der ESP sendet), 470 (Änderungen, sonst 1×/s), alle 180, 06C-Änderungen,
+  Enthalten: 0B0 (Änderungen + alles, was der ESP sendet), 470 (Änderungen, sonst 1×/s), 180-Änderungen
+  (ab v1.1.7, vorher jede 180 – die füllte den Puffer), 06C-Änderungen,
   der erste Rahmen jeder anderen ID (zeigt, welche Steuergeräte wach sind) und die Ereignis-Zeilen dazwischen.
   Es bleiben die letzten 8 Aufzeichnungen.
 - Webseite → „Langzeit-Log (Flash)“: Dateien ansehen oder herunterladen, „Jetzt aufzeichnen“, „Alles löschen“.
@@ -130,10 +131,21 @@ SPIFFS-Partition, darum Partition Scheme **Minimal SPIFFS** nötig) und überste
   nie während einer Sende-Sequenz.
 
 
-## Startabbruch (ab v1.1.6)
-Im Test sprang die Heizung nach einem Schlüsselstart manchmal binnen einer Sekunde von „startet“ (79) auf „aus“ (08),
-obwohl der nächste Start sauber lief. Meldet 470 innerhalb von 20 s nach unserem Start wieder „aus“ (und kam kein
-Stopp aus dem Tacho-Menü), startet der ESP bis zu 2× erneut. Im Log: „Startabbruch erkannt – starte erneut“.
+## Startabbruch und lange Standzeit (ab v1.1.6, geändert in v1.1.7)
+Nach langer Standzeit (ca. 10 h) sprang die Heizung beim ersten Start oft nach 1 s von „startet“ (09) auf „aus“ (08),
+ein Start ein paar Sekunden später lief dann. Deshalb:
+- **Lange Standzeit:** War der Bus vor dem Aufwachen länger als 3 h still, wartet der ESP nach dem Aufwachen 8 s
+  (statt ca. 3 s), bevor er das Startpaket schickt. Im Log: „Lange Standzeit … warte 8 s“.
+- **Startabbruch:** Meldet 470 innerhalb von 20 s nach unserem Start wieder „aus“ (und kam kein Stopp aus dem
+  Tacho-Menü), startet der ESP bis zu 4× erneut, mit wachsenden Pausen von 3, 6, 10 und 15 s.
+  (v1.1.6: 2×, sofort hintereinander – das war zu schnell.)
+
+
+## Diagnosemodus (ab v1.1.7)
+Einstellungen → „Diagnosemodus“. **An** (Standard): Langzeit-Log, Bus-Aufzeichnungen, Bus live und WLAN 10 min nach
+jedem Heizungsbefehl. **Aus**: nichts davon. Es wird nichts in den Flash geschrieben, der Busmonitor läuft nicht, und
+das WLAN geht nur noch nach dem Einstecken bzw. mit dem Knopf an. Die kleine Ereignisliste im RAM bleibt.
+Empfehlung: an lassen, bis alles ein paar Wochen zuverlässig läuft, dann ausschalten.
 
 
 ## Bekannte offene Punkte

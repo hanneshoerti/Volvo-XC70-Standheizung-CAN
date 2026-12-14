@@ -19,6 +19,7 @@ void settingsLoad() {
   settings.vMinStart   = prefs.getFloat("vStart", DEFAULT_VMIN_START);
   settings.vMinRun     = prefs.getFloat("vRun", DEFAULT_VMIN_RUN);
   settings.lang        = prefs.getUChar("lang", DEFAULT_LANG);
+  settings.diag        = prefs.getBool("diag", DEFAULT_DIAG);
   prefs.end();
   if (settings.staSsid.isEmpty() && prefs.begin("xc70", true)) {
     // No home Wi-Fi configured yet: take it over from the CAN sniffer settings
@@ -44,5 +45,6 @@ void settingsSave() {
   prefs.putFloat("vStart", settings.vMinStart);
   prefs.putFloat("vRun", settings.vMinRun);
   prefs.putUChar("lang", settings.lang);
+  prefs.putBool("diag", settings.diag);
   prefs.end();
 }

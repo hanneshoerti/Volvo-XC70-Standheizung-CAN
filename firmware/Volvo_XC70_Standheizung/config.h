@@ -1,6 +1,6 @@
 #pragma once
 // Volvo XC70 parking heater switch: stays in the car permanently, sleeps while the bus is idle.
-#define FW_VERSION "1.1.6"   // <- version number (also update the header of the .ino)
+#define FW_VERSION "1.1.7"   // <- version number (also update the header of the .ino)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -26,7 +26,7 @@
 // bus has been awake for at least HEATER_READY_MIN_MS AND a 470 from the heater has been seen since
 // the wake-up (wait at most HEATER_READY_MAX_MS).
 #define HEATER_READY_MIN_MS    2000
-#define HEATER_READY_MAX_MS    8000
+#define HEATER_READY_MAX_MS    8000    // (after a long standstill: HEATER_READY_LONG_MS + 2 s)
 #define HEATER_READY_GAP_MS    300     // short pause after the first 470
 // Start is always sent more than once: 2nd packet after START_REPEAT_MS (unless the heater already reports
 // "starting/running"), 3rd packet after another START_RETRY_MS if there is still no reaction.
@@ -94,4 +94,8 @@
 #define REC_MAX_MS      180000UL     // at most this long after the first trigger
 #define REC_MAX_LINES   500
 #define EARLY_ABORT_MS  20000UL      // heater off again this soon after our start (without a stop) = start aborted
-#define EARLY_RETRIES   2            // ... then start again this often
+#define EARLY_RETRIES   4            // ... then start again this often, with growing pauses (EARLY_RETRY_PAUSES)
+#define EARLY_RETRY_PAUSES {3000, 6000, 10000, 15000}
+#define LONG_SLEEP_MS   (3UL * 3600000UL)   // bus asleep longer than this before the wake-up = "long standstill"
+#define HEATER_READY_LONG_MS 8000           // after a long standstill: first start packet only after the bus has been awake this long
+#define DEFAULT_DIAG    true          // diagnostic mode on by default (switch off on the web page once everything works)

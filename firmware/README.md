@@ -1,10 +1,10 @@
-# Firmware: Volvo XC70 parking heater (v1.1.6)
+# Firmware: Volvo XC70 parking heater (v1.1.7)
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-> ⚠️ **Status v1.1.6: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+> ⚠️ **Status v1.1.7: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## Operation
 | Action | Result |
@@ -35,7 +35,7 @@ German and English: **DE/EN** switch in the top right corner (remembered in the 
 Wi-Fi draws about 80–120 mA, which does not suit permanent operation. Therefore (from v1.0.7):
 1. **For 5 min after power-up / reboot.** If nobody connects, it switches off.
 2. **As long as a device is connected to the access point** or the page is in use (every request keeps it on for 3 min); "Wi-Fi 30 min" button for longer sessions (updates).
-3. **For 10 min after every heater command** (key fob or web), so you can check the event log.
+3. **For 10 min after every heater command** (key fob or web), so you can check the event log. From v1.1.7 only in **diagnostic mode**.
 4. Optionally **while the bus is active + run-on time** (setting, default 0 = off). Caution: with the heater timer set, the CEM wakes the bus every minute, so Wi-Fi would be on practically all the time.
 
 After that the ESP can no longer be reached via Wi-Fi, not even via a home network. To change settings or update: unplug it briefly.
@@ -101,13 +101,19 @@ For failures you only notice later (e.g. a cold car in the morning). Stored in f
   Plus once per hour: how often the ESP woke up, how many of those without a frame, and the share of time asleep.
   At about 28 KB, log.txt becomes log1.txt (the older file is dropped), so together they cover a few weeks.
 - **rec/rNNNN.txt:** bus recording around every start/stop, every light button press (even a single one), every start abort, every command from the instrument cluster menu and every BUS-OFF: from the moment the bus wakes up until 60 s after the trigger.
-  Contains: 0B0 (changes + everything the ESP sends), 470 (changes, otherwise 1×/s), all 180, 06C changes, the first frame of every other ID (shows which control units are awake) and the event lines in between.
+  Contains: 0B0 (changes + everything the ESP sends), 470 (changes, otherwise 1×/s), 180 changes (from v1.1.7; before, every 180, which filled the buffer), 06C changes, the first frame of every other ID (shows which control units are awake) and the event lines in between.
   The last 8 recordings are kept.
 - Web page → "Long-term log (flash)": view or download files, "Record now", "Delete all".
 - Flash is written rarely and in small chunks (at most every 3 s, before sleeping, on reboot), never during a transmit sequence.
 
-## Start abort (from v1.1.6)
-In testing, after a key-fob start the heater sometimes jumped from "starting" (79) to "off" (08) within a second, although the next start worked fine. If 470 reports "off" again within 20 s of our start (and no stop came from the instrument cluster menu), the ESP restarts the heater up to 2 more times. Log: "start abort detected – restarting".
+## Start abort and long standstill (from v1.1.6, changed in v1.1.7)
+After a long standstill (about 10 h) the heater often jumped from "starting" (09) to "off" (08) after 1 s on the first start; a start a few seconds later then worked. Therefore:
+- **Long standstill:** if the bus was silent for more than 3 h before waking up, the ESP waits 8 s after waking (instead of about 3 s) before sending the start burst. Log: "long standstill … waiting 8 s".
+- **Start abort:** if 470 reports "off" again within 20 s of our start (and no stop came from the instrument cluster menu), the ESP restarts the heater up to 4 more times, with increasing pauses of 3, 6, 10 and 15 s. (v1.1.6: 2 times in quick succession, which was too fast.)
+
+## Diagnostic mode (from v1.1.7)
+Settings → "Diagnostic mode". **On** (default): long-term log, bus recordings, live bus view and Wi-Fi for 10 min after every heater command. **Off**: none of these. Nothing is written to flash, the bus monitor does not run, and Wi-Fi only comes on after power-up or via the button. The small event list in RAM remains.
+Recommendation: leave it on until everything has worked reliably for a few weeks, then switch it off.
 
 ## Known open points
 - Long-term test (quiescent current, light sleep over weeks) still pending.

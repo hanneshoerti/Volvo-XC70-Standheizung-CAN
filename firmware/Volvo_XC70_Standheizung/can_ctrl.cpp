@@ -39,7 +39,8 @@ static uint32_t lampFirstMs = 0;
 
 // start aborted by the heater shortly after our start -> start again (see EARLY_ABORT_MS)
 static uint8_t earlyRetries = 0;
-static bool earlyRetryReq = false;
+static uint32_t earlyRetryAt = 0;   // time of the next start after an aborted start (0 = none)
+static const uint16_t earlyPauses[] = EARLY_RETRY_PAUSES;
 static uint32_t dimStopMs = 0;   // DIM (instrument cluster menu) sent a stop request
 static uint32_t dimStartMs = 0;
 
@@ -202,6 +203,7 @@ static void lampPress() {
 static void onFrame(const twai_message_t &m) {
   uint32_t now = millis();
   hi.rxTotal++;
+  if (!hi.busAwake) hi.busSleptMs = hi.lastRxMs ? now - hi.lastRxMs : 0;
   hi.lastRxMs = now;
   if (!hi.busAwake) { hi.busAwake = true; hi.busWakeMs = now; busmonBusState(true); Serial.printf("Bus awake (first ID %03lX)\n", (unsigned long)m.identifier); }
   busmonFrame(m.identifier, m.extd, m.data_length_code, m.data, false);
@@ -225,10 +227,17 @@ static void onFrame(const twai_message_t &m) {
         recTrigger(L("Heizung selbst aus", "heater off by itself"));
         // Observed in testing: after a key start the heater sometimes went 79 -> 08 within a second
         // (start aborted) although the next start a minute later ran fine. Then simply start again.
+        // Observed after ~10 h standstill: the first 1-3 starts were aborted, a start a few seconds later ran.
+        // So: start again with growing pauses (3, 6, 10, 15 s).
         if (now - hi.lastCmdMs < EARLY_ABORT_MS && !dimStop && earlyRetries < EARLY_RETRIES) {
+          uint16_t pause = earlyPauses[earlyRetries < sizeof(earlyPauses) / sizeof(earlyPauses[0]) ? earlyRetries : sizeof(earlyPauses) / sizeof(earlyPauses[0]) - 1];
           earlyRetries++;
-          evlog(L("Startabbruch erkannt - starte erneut (Versuch %u/%u)", "Start aborted - starting again (attempt %u/%u)"), earlyRetries, (unsigned)EARLY_RETRIES);
-          earlyRetryReq = true;
+          evlog(L("Startabbruch erkannt - neuer Versuch %u/%u in %u s", "Start aborted - new attempt %u/%u in %u s"), earlyRetries, (unsigned)EARLY_RETRIES, pause / 1000);
+          earlyRetryAt = now + pause;
+          if (!earlyRetryAt) earlyRetryAt = 1;
+        } else if (now - hi.lastCmdMs < EARLY_ABORT_MS && !dimStop) {
+          evlog(L("Start %u x abgebrochen - gebe auf", "Start aborted %u times - giving up"), (unsigned)EARLY_RETRIES + 1);
+          snprintf(hi.result, sizeof(hi.result), "%s", L("Start mehrfach abgebrochen", "Start aborted repeatedly"));
         }
         hi.ownRun = false; hi.lastCmd = 0; hi.seenRun = false;
       }
@@ -240,6 +249,7 @@ static void onFrame(const twai_message_t &m) {
       if (m.data[2] == 0x02 && now - dimStopMs > 3000) {
         // somebody else (DIM menu) requests "stop"
         evlog(L("Tacho/DIM sendet STOPP (0B0)", "Cluster/DIM sends STOP (0B0)"));
+        earlyRetryAt = 0;
         recTrigger(L("Stopp vom Tacho", "stop from cluster"));
         dimStopMs = now;
       } else if (m.data[2] == 0x02) dimStopMs = now;
@@ -265,7 +275,7 @@ static void onFrame(const twai_message_t &m) {
 }
 
 static void heaterTick() {
-  if (earlyRetryReq && !heaterReq) { earlyRetryReq = false; heaterReq = 1; heaterReqSrc = SRC_RETRY; }
+  if (earlyRetryAt && !heaterReq && (int32_t)(millis() - earlyRetryAt) >= 0) { earlyRetryAt = 0; heaterReq = 1; heaterReqSrc = SRC_RETRY; }
   if (heaterReq) {
     int req = heaterReq; heaterReq = 0;
     uint8_t src = heaterReqSrc;
@@ -281,7 +291,7 @@ static void heaterTick() {
     heaterReadyWait = true; readyWaitSince = now; busOffs = 0;
     snprintf(hi.result, sizeof(hi.result), L("%s gesendet (%s)", "%s sent (%s)"), req == 1 ? "Start" : L("Stopp", "Stop"), srcName(src));
     evlog(L("HEIZUNG %s (Quelle: %s)", "HEATER %s (source: %s)"), req == 1 ? "START" : L("STOPP", "STOP"), srcName(src));
-    if (src != SRC_RETRY) earlyRetries = 0;   // new command from the user: retry budget again
+    if (src != SRC_RETRY) { earlyRetries = 0; earlyRetryAt = 0; }   // new command from the user: retry budget again, pending retry cancelled
     recTrigger(req == 1 ? "START" : L("STOPP", "STOP"));
     ensureNormal();
     if (!hi.busAwake) {
@@ -303,10 +313,20 @@ static void heaterTick() {
     // Only send once the heater ECU is ready after the bus wake-up
     uint32_t now = millis(), awake = now - hi.busWakeMs;
     bool seen470 = hi.st470Ms && (int32_t)(hi.st470Ms - hi.busWakeMs) >= 0;
-    bool ready = awake >= HEATER_READY_MIN_MS && seen470 && now - hi.st470Ms < 2000;
+    // after a long standstill the ECUs need longer (observed: first starts aborted) -> wait longer
+    bool longSleep = hi.busSleptMs > LONG_SLEEP_MS && heaterCode == 0x03;
+    uint32_t minMs = longSleep ? HEATER_READY_LONG_MS : HEATER_READY_MIN_MS;
+    uint32_t maxMs = longSleep ? HEATER_READY_LONG_MS + 2000 : HEATER_READY_MAX_MS;
+    static uint32_t loggedWake = 0;
+    if (longSleep && loggedWake != hi.busWakeMs) {
+      loggedWake = hi.busWakeMs;
+      evlog(L("Lange Standzeit (Bus %lu min aus) - warte %u s vor dem Start", "Long standstill (bus off for %lu min) - waiting %u s before starting"),
+            (unsigned long)(hi.busSleptMs / 60000), (unsigned)(HEATER_READY_LONG_MS / 1000));
+    }
+    bool ready = awake >= minMs && seen470 && now - hi.st470Ms < 2000;
     // Only send after blinking: 06C and 0B0 at the same time overloaded the bus in testing (BUS-OFF)
     bool blinkHold = canBlinking() && now - readyWaitSince < 10000;
-    if (!blinkHold && (ready || awake >= HEATER_READY_MAX_MS)) {
+    if (!blinkHold && (ready || awake >= maxMs)) {
       heaterReadyWait = false;
       if (now - readyWaitSince > 100)   // only log if we actually waited
         evlog(L("Heizung bereit nach %lu ms Buswachzeit%s", "Heater ready after %lu ms bus awake time%s"), (unsigned long)awake, seen470 ? "" : L(" (keine 470 gesehen)", " (no 470 seen)"));

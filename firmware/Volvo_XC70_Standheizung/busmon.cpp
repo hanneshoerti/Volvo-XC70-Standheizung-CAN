@@ -30,6 +30,7 @@ static void hex8(char *o, const uint8_t *d, uint8_t n) {
 }
 
 void busmonFrame(uint32_t id, bool ext, uint8_t dlc, const uint8_t *d, bool ownTx) {
+  if (!settings.diag) return;   // diagnostic mode off: no bus monitor (saves CPU time)
   uint32_t now = millis();
   if (dlc > 8) dlc = 8;
   recFrame(id, ext, dlc, d, ownTx);
@@ -54,6 +55,7 @@ void busmonFrame(uint32_t id, bool ext, uint8_t dlc, const uint8_t *d, bool ownT
 }
 
 void busmonBusState(bool awake) {
+  if (!settings.diag) return;
   recBusState(awake);
   addEv("%s", awake ? L("--- Bus wach ---", "--- bus awake ---") : L("--- Bus schlaeft ---", "--- bus asleep ---"));
   if (!awake) { last0B0 = last470 = last180 = last06C = 0xFF; }

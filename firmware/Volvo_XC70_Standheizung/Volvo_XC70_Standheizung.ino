@@ -1,5 +1,5 @@
 // ============================================================
-//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.6
+//  Volvo XC70 parking heater (Standheizung)  -  Firmware version 1.1.7
 //  (the version number lives in config.h: FW_VERSION; it is printed on the
 //   serial port at start-up and shown at the top of the web page)
 // ============================================================
@@ -12,7 +12,7 @@
 // - Wi-Fi only for 5 min after plugging in / reboot. Stays on while a device is connected
 //   or the page is in use; then off until the next plug-in.
 //   On the page, the button "keep Wi-Fi on for 30 min" extends it (e.g. for an update).
-//   Also 10 min after every heater command (key/web), to check the event log.
+//   Also 10 min after every heater command (key/web), to check the event log (diagnostic mode only).
 //   Optional (setting, default off): Wi-Fi also on bus activity + after-run.
 // - CPU 80 MHz without Wi-Fi, 160 MHz with Wi-Fi
 // - Run-time limit for our own confirmed starts; undervoltage protection (optional, ADC on GPIO36)
@@ -109,7 +109,8 @@ static void wifiManage() {
   if (webTouched()) wifiKeep(WIFI_WEB_KEEP_MIN * 60000UL);
   if (webMaintRequested()) { wifiKeep(WIFI_MAINT_MIN * 60000UL); evlog(L("WLAN bleibt %d min an", "Wi-Fi stays on for %d min"), WIFI_MAINT_MIN); }
   static uint32_t seenCmdMs = 0;
-  if (hi.lastCmdMs && hi.lastCmdMs != seenCmdMs) { seenCmdMs = hi.lastCmdMs; wifiKeep(WIFI_AFTER_CMD_MIN * 60000UL); }
+  // only in diagnostic mode: Wi-Fi after every heater command (to check the log)
+  if (hi.lastCmdMs && hi.lastCmdMs != seenCmdMs) { seenCmdMs = hi.lastCmdMs; if (settings.diag) wifiKeep(WIFI_AFTER_CMD_MIN * 60000UL); }
   if (wifiOn && WiFi.softAPgetStationNum() > 0) wifiKeep(WIFI_CLIENT_KEEP_MIN * 60000UL);   // someone is connected
   if (hi.busAwake && settings.wifiBusMin) wifiKeep(settings.wifiBusMin * 60000UL);
   if (wifiWanted && (int32_t)(millis() - wifiUntil) >= 0) wifiWanted = false;

@@ -13,6 +13,7 @@ struct HeaterInfo {
   bool     seenRun = false;    // heater reported starting/running since our last start
   bool     busAwake = false;
   uint32_t busWakeMs = 0;     // when the bus last woke up
+  uint32_t busSleptMs = 0;    // how long the bus had been asleep before that
   uint32_t lastRxMs = 0;
   uint32_t rxTotal = 0, txTotal = 0, txFail = 0;
   bool     canOk = false;
