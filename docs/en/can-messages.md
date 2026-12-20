@@ -57,7 +57,7 @@ Important:
 - The firmware copies the remaining bytes from current bus traffic and only changes byte 4. Example from a capture: `00 38 1C E8 31 B5 2F 20`.
 - If the indicators ever stay on: switch the hazard lights on and off briefly, or unlock and lock the car.
 
-Firmware patterns: **4× short** (250 ms on, 250 ms off) = start, **2× long** (1.2 s on) = stop.
+Firmware patterns: **5× short** (0.4 s on, 0.35 s off) = start, **3× long** (0.9 s on) = stop.
 
 ## Bus asleep: waking it up
 - Once parked and locked, the MS-CAN goes to sleep after a short while. The **CEM** wakes it with the network management message `501` (`01 01 00 00 01 …`). Further nodes then announce themselves (`503`, `504`, `505`, `509`, `526`, `547`). With the heater timer active, this happens about every 60 s for roughly 7 s.

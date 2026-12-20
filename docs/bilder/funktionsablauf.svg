@@ -55,7 +55,7 @@
   <text class="m" x="938" y="435">06C B4: E8 an, 88 aus,</text>
   <text class="m" x="938" y="455">        08 Ruhewert</text>
   <text class="t" x="938" y="480">Spiegelblinker:</text>
-  <text class="t" x="938" y="500">4× kurz = Start, 2× lang = Stopp</text>
+  <text class="t" x="938" y="500">5× kurz = Start, 3× lang = Stopp</text>
   <path class="ar" d="M1040 318 V378"/>
 
   <text x="40" y="570" font-size="12" fill="#777">Nur am XC70 Baujahr 2008 mit Keyless getestet. Andere Modelle, Baujahre und Heizungstypen sind ungetestet.</text>

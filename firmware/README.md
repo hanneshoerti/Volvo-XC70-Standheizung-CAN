@@ -1,17 +1,17 @@
-# Firmware: Volvo XC70 parking heater (v1.1.7)
+# Firmware: Volvo XC70 parking heater (v1.1.8)
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 Lean firmware for permanent use in the car. Sketch folder: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), web interface source: [`web/`](web/).
 
-> ⚠️ **Status v1.1.7: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
+> ⚠️ **Status v1.1.8: in trial use on one car (XC70, 2008), no long-term test yet.** Use at your own risk, see [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## Operation
 | Action | Result |
 |---|---|
 | Light button on the key fob **2× within 3 s** | heater on or off |
-| Confirmation **4× short** | start is being sent |
-| Confirmation **2× long** | stop is being sent |
+| Confirmation **5× short** | start is being sent |
+| Confirmation **3× long** | stop is being sent |
 | Confirmation **6× very short** | start refused, battery too low (only with voltage measurement) |
 
 Start or stop: within 3 min of its own last command, the firmware goes by that command; otherwise by status message 470. Byte 7 is a bit field and only the lower nibble is evaluated (x8 = off, x9 = starting, xA/xD = running; so 48 counts as off).
@@ -122,6 +122,8 @@ Recommendation: leave it on until everything has worked reliably for a few weeks
 ## Files
 | File | Content |
 |---|---|
+| `Volvo_XC70_Standheizung.ino` | overview and version number only; the program is in `main.cpp` |
+| `main.cpp` | setup/loop, Wi-Fi, sleep, run-time limit |
 | `config.h` | pins, CAN IDs, timings, defaults |
 | `can_ctrl.*` | CAN reception, light button, start/stop, indicators |
 | `power.*` | voltage measurement, light sleep |

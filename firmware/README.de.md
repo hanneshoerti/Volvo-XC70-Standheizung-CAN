@@ -1,17 +1,17 @@
-# Firmware: Volvo XC70 Standheizung (v1.1.7)
+# Firmware: Volvo XC70 Standheizung (v1.1.8)
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 Schlanke Firmware für den Dauerbetrieb im Auto. Sketch-Ordner: [`Volvo_XC70_Standheizung/`](Volvo_XC70_Standheizung/), Quelle der Weboberfläche: [`web/`](web/).
 
-> ⚠️ **Stand v1.1.7: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
+> ⚠️ **Stand v1.1.8: im Testbetrieb an einem Fahrzeug (XC70, 2008), noch kein Langzeittest.** Benutzung auf eigene Gefahr, siehe [HAFTUNGSAUSSCHLUSS.md](../HAFTUNGSAUSSCHLUSS.md).
 
 ## Bedienung
 | Aktion | Wirkung |
 |---|---|
 | Lampentaste am Schlüssel **2× in 3 s** | Heizung an bzw. aus |
-| Quittung **4× kurz** | Start wird gesendet |
-| Quittung **2× lang** | Stopp wird gesendet |
+| Quittung **5× kurz** | Start wird gesendet |
+| Quittung **3× lang** | Stopp wird gesendet |
 | Quittung **6× ganz kurz** | Start abgelehnt, Batterie zu schwach (nur mit Spannungsmessung) |
 
 Start oder Stopp: Innerhalb von 3 min nach dem eigenen letzten Befehl zählt dieser, sonst der Status 470. Byte 7 ist ein Bitfeld, ausgewertet wird das untere Nibble (x8 = aus, x9 = startet, xA/xD = läuft; 48 zählt also als aus).
@@ -158,6 +158,8 @@ Empfehlung: an lassen, bis alles ein paar Wochen zuverlässig läuft, dann aussc
 ## Dateien
 | Datei | Inhalt |
 |---|---|
+| `Volvo_XC70_Standheizung.ino` | nur Überblick und Versionsnummer; das Programm steht in `main.cpp` |
+| `main.cpp` | setup/loop, WLAN, Schlaf, Laufzeitgrenze |
 | `config.h` | Pins, CAN-IDs, Zeiten, Standardwerte |
 | `can_ctrl.*` | CAN-Empfang, Lampentaste, Start/Stopp, Blinker |
 | `power.*` | Spannungsmessung, Leichtschlaf |

@@ -1,6 +1,6 @@
 #pragma once
 // Volvo XC70 parking heater switch: stays in the car permanently, sleeps while the bus is idle.
-#define FW_VERSION "1.1.7"   // <- version number (also update the header of the .ino)
+#define FW_VERSION "1.1.8"   // <- version number (also update the header of the .ino)
 
 // ---------- Hardware: ESP32 D1 Mini + SN65HVD230 (TWAI) ----------
 #define PIN_CAN_TX   5    // -> CTX
@@ -43,11 +43,11 @@
 #define FEEDBACK_STOP_MS       180000UL  // stop: the after-run can take a while
 
 // Acknowledgement via mirror indicators
-#define BLINK_START_N   4      // 4x short = start
-#define BLINK_START_ON  250
-#define BLINK_START_OFF 250
-#define BLINK_STOP_N    2      // 2x long = stop
-#define BLINK_STOP_ON   1200
+#define BLINK_START_N   5      // 5x short = start (on time like the CEM when unlocking, ~0.4 s)
+#define BLINK_START_ON  400
+#define BLINK_START_OFF 350
+#define BLINK_STOP_N    3      // 3x long = stop (on time like the CEM when locking, ~0.9 s)
+#define BLINK_STOP_ON   900
 #define BLINK_STOP_OFF  600
 #define BLINK_REFUSE_N  6      // 6x very short = refused (battery too low)
 #define BLINK_REFUSE_ON 120

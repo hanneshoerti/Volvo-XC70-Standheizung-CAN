@@ -55,7 +55,7 @@
   <text class="m" x="938" y="435">06C B4: E8 on, 88 off,</text>
   <text class="m" x="938" y="455">        08 idle</text>
   <text class="t" x="938" y="480">Mirror indicators:</text>
-  <text class="t" x="938" y="500">4× short = start, 2× long = stop</text>
+  <text class="t" x="938" y="500">5× short = start, 3× long = stop</text>
   <path class="ar" d="M1040 318 V378"/>
 
   <text x="40" y="570" font-size="12" fill="#777">Tested only on a 2008 XC70 with keyless entry. Other models, years and heater types are untested.</text>

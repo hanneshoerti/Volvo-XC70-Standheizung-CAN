@@ -10,7 +10,7 @@ A small device on the OBD port starts and stops the factory-fitted fuel-operated
 
 ## How it works
 1. Press the light button on the key fob **twice within 3 s**. The car (CEM) wakes the comfort bus and reports the button press.
-2. The ESP32 detects the double press and immediately confirms via the mirror indicators: **4× short = start**, **2× long = stop**.
+2. The ESP32 detects the double press and immediately confirms via the mirror indicators: **5× short = start**, **3× long = stop**.
 3. It sends the start or stop command just like the heater menu in the instrument cluster does.
 4. Whether it starts or stops depends on the current heater status.
 
@@ -18,7 +18,7 @@ A single press of the light button still works as the normal approach light.
 
 Further firmware features: run-time limit (default 40 min), sleep mode while the bus is idle, optional low-battery protection, and a small web interface with status, start/stop and firmware update over Wi-Fi.
 
-> **Status:** The CAN messages and key-fob operation are proven on the car. The lean firmware v1.1.7 with sleep mode is in trial use on one car; a long-term test is still pending.
+> **Status:** The CAN messages and key-fob operation are proven on the car. The lean firmware v1.1.8 with sleep mode is in trial use on one car; a long-term test is still pending.
 
 ## Web interface
 <img src="docs/images/webui-en.png" width="360" alt="Web interface (example data)">

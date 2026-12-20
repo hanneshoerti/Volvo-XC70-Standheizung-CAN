@@ -10,7 +10,7 @@ Ein kleines Gerät am OBD-Anschluss startet und stoppt die werkseitige Standheiz
 
 ## So funktioniert es
 1. Lampentaste am Schlüssel **2× innerhalb von 3 s** drücken. Das Auto (CEM) weckt den Komfort-Bus und meldet den Tastendruck.
-2. Der ESP32 erkennt den Doppeldruck und quittiert sofort über die Spiegelblinker: **4× kurz = Start**, **2× lang = Stopp**.
+2. Der ESP32 erkennt den Doppeldruck und quittiert sofort über die Spiegelblinker: **5× kurz = Start**, **3× lang = Stopp**.
 3. Er sendet den Start- bzw. Stoppbefehl so, wie ihn sonst das Menü im Kombiinstrument schickt.
 4. Ob gestartet oder gestoppt wird, entscheidet der aktuelle Heizungsstatus.
 
@@ -18,7 +18,7 @@ Ein einzelner Druck auf die Lampentaste bleibt ganz normal das Umfeldlicht.
 
 Weitere Funktionen der Firmware: Laufzeitbegrenzung (Standard 40 min), Schlafmodus bei ruhendem Bus, optionaler Unterspannungsschutz, kleine Weboberfläche mit Status, Start/Stopp und Firmware-Update über WLAN.
 
-> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.1.7 mit Schlafmodus läuft im Testbetrieb an einem Fahrzeug, ein Langzeittest steht noch aus.
+> **Stand:** Die Botschaften und die Bedienung per Schlüssel sind am Fahrzeug erprobt. Die schlanke Firmware v1.1.8 mit Schlafmodus läuft im Testbetrieb an einem Fahrzeug, ein Langzeittest steht noch aus.
 
 ## Weboberfläche
 <img src="docs/images/webui-de.png" width="360" alt="Weboberfläche (Beispieldaten)">

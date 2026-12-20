@@ -57,7 +57,7 @@ Wichtig:
 - Die übrigen Bytes übernimmt die Firmware aus dem aktuellen Busverkehr und ändert nur Byte 4. Beispiel aus dem Mitschnitt: `00 38 1C E8 31 B5 2F 20`.
 - Bleiben die Blinker trotzdem einmal an: Warnblinker kurz ein- und ausschalten oder das Auto auf- und wieder zusperren.
 
-Muster der Firmware: **4× kurz** (250 ms an, 250 ms aus) = Start, **2× lang** (1,2 s an) = Stopp.
+Muster der Firmware: **5× kurz** (0,4 s an, 0,35 s aus) = Start, **3× lang** (0,9 s an) = Stopp.
 
 ## Bus schläft: Wecken
 - Abgestellt und abgesperrt schläft der MS-CAN nach kurzer Zeit. Das **CEM** weckt ihn mit der Netzwerk-Management-Botschaft `501` (`01 01 00 00 01 …`). Danach melden sich weitere Knoten (`503`, `504`, `505`, `509`, `526`, `547`). Bei aktivem Heizungs-Timer passiert das etwa alle 60 s für rund 7 s.
